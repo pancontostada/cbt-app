@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { Ghost } from './Ghost'
+import { Villager } from './Villager'
 import { choices, encounters, judge, type AnswerId } from './encounters'
 
 type Props = {
@@ -24,6 +26,11 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
       <h1 ref={topRef} tabIndex={-1}>
         The village is quiet
       </h1>
+      <div className="village">
+        {encounters.map(({ villager }) => (
+          <Villager key={villager} name={villager} mood="calm" />
+        ))}
+      </div>
       <p>
         You read {encounters.length - missed.length} of {encounters.length} thoughts correctly on
         your first look.
@@ -32,10 +39,14 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
       {missed.length > 0 && (
         <>
           <h2>The ones that fooled you at first</h2>
-          <ul>
+          <ul className="missed">
             {missed.map((encounter) => (
               <li key={encounter.villager}>
-                {encounter.villager}: “{encounter.thought}” <strong>{nameOf(encounter.answer)}</strong>
+                <Ghost id={encounter.answer} />
+                <span>
+                  {encounter.villager}: “{encounter.thought}”
+                  <strong>{nameOf(encounter.answer)}</strong>
+                </span>
               </li>
             ))}
           </ul>
@@ -48,7 +59,7 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
         You don't have to tell anyone.
       </p>
 
-      <button type="button" onClick={onReplay}>
+      <button type="button" className="primary" onClick={onReplay}>
         Play again
       </button>
     </main>

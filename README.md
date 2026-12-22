@@ -9,7 +9,7 @@ head than your own, and practising there may help you do it for yourself.
 
 **[Play it](https://cbt-app-two.vercel.app/)**
 
-**Status:** milestone 1, a round of ten thoughts with placeholder styling.
+**Status:** milestone 1, an animated round of ten thoughts.
 
 This is an educational project. It is not therapy or medical advice.
 
@@ -26,6 +26,8 @@ npm run dev
 - `src/App.tsx`: tracks progress through the round
 - `src/EncounterScreen.tsx`: one villager's thought
 - `src/ResultsScreen.tsx`: the end of the round
+- `src/Ghost.tsx` and `src/Villager.tsx`: the original cast, drawn as SVG
+- `src/StreamedText.tsx` and `src/GhostExit.tsx`: the letter-by-letter text and the ghosts' exit
 
 ## Roadmap
 
