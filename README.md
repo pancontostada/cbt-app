@@ -7,6 +7,8 @@ working out which ghost is behind a thought.
 The idea being tested: spotting distorted thinking is easier in someone else's
 head than your own, and practising there may help you do it for yourself.
 
+**[Play it](https://cbt-app-two.vercel.app/)**
+
 **Status:** milestone 0, one playable encounter with placeholder styling.
 
 This is an educational project. It is not therapy or medical advice.
