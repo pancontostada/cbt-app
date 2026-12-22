@@ -9,7 +9,7 @@ head than your own, and practising there may help you do it for yourself.
 
 **[Play it](https://cbt-app-two.vercel.app/)**
 
-**Status:** milestone 0, one playable encounter with placeholder styling.
+**Status:** milestone 1, a round of ten thoughts with placeholder styling.
 
 This is an educational project. It is not therapy or medical advice.
 
@@ -22,13 +22,15 @@ npm run dev
 
 ## How it's organized
 
-- `src/encounter.ts`: the ghosts, the villager, and the feedback text
-- `src/App.tsx`: the game screen, which reads from that data
+- `src/encounters.ts`: the ghosts, villagers and feedback, plus the rule for judging answers
+- `src/App.tsx`: tracks progress through the round
+- `src/EncounterScreen.tsx`: one villager's thought
+- `src/ResultsScreen.tsx`: the end of the round
 
 ## Roadmap
 
-0. One encounter (this version)
-1. A 10-thought round with three ghosts, plus thoughts with no ghost
+0. One encounter
+1. A 10-thought round with three ghosts, plus thoughts with no ghost (this version)
 2. One polished ghost battle
 3. Ghosts that return on a spaced review schedule
 4. All nine ghosts

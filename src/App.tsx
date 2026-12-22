@@ -1,55 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
-import { ghosts, maraEncounter as encounter, type GhostId } from './encounter'
+import { useState } from 'react'
+import { EncounterScreen } from './EncounterScreen'
+import { ResultsScreen } from './ResultsScreen'
+import { encounters, type AnswerId } from './encounters'
 
 export default function App() {
-  const [picked, setPicked] = useState<GhostId | null>(null)
-  const feedbackRef = useRef<HTMLDivElement>(null)
-  const solved = picked === encounter.answer
+  // The first pick for each finished encounter, in order. Its length is our place in the round.
+  const [firstPicks, setFirstPicks] = useState<AnswerId[]>([])
+  const current = encounters[firstPicks.length]
 
-  // On a phone the explanation starts below the fold, so bring it into view.
-  useEffect(() => {
-    if (picked) feedbackRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [picked])
+  if (!current) {
+    return <ResultsScreen firstPicks={firstPicks} onReplay={() => setFirstPicks([])} />
+  }
 
   return (
-    <main>
-      <h1>Haunted Village</h1>
-      <p>{encounter.situation}</p>
-      <blockquote>
-        “{encounter.thought}”
-        <footer>{encounter.villager}</footer>
-      </blockquote>
-
-      <h2>Which ghost is haunting {encounter.villager}?</h2>
-      <div className="choices">
-        {ghosts.map((ghost) => (
-          <button
-            key={ghost.id}
-            type="button"
-            aria-pressed={picked === ghost.id}
-            disabled={solved}
-            onClick={() => setPicked(ghost.id)}
-          >
-            <strong>{ghost.name}</strong>
-            <span>{ghost.definition}</span>
-          </button>
-        ))}
-      </div>
-
-      <div ref={feedbackRef} aria-live="polite">
-        {picked && (
-          <>
-            <h3>{solved ? 'You found it!' : 'Not this one. Look again.'}</h3>
-            <p>{encounter.feedback[picked]}</p>
-          </>
-        )}
-      </div>
-
-      {solved && (
-        <button type="button" onClick={() => setPicked(null)}>
-          Play again
-        </button>
-      )}
-    </main>
+    <EncounterScreen
+      // A new key gives each villager a fresh screen, with no leftover picks.
+      key={current.villager}
+      encounter={current}
+      number={firstPicks.length + 1}
+      total={encounters.length}
+      onDone={(firstPick) => setFirstPicks([...firstPicks, firstPick])}
+    />
   )
 }
