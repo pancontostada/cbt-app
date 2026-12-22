@@ -4,14 +4,28 @@ export type AnswerId =
   | 'catastrophizing'
   | 'no-ghost'
 
+export type VillagerName =
+  | 'Mara'
+  | 'Tomas'
+  | 'Ines'
+  | 'Otto'
+  | 'Priya'
+  | 'Jonah'
+  | 'Lena'
+  | 'Sam'
+  | 'Kofi'
+  | 'Ruth'
+
 export type Choice = {
   id: AnswerId
+  // The ghost's own name. The distortion it stands for is `name`.
+  ghostName?: string
   name: string
   definition: string
 }
 
 export type Encounter = {
-  villager: string
+  villager: VillagerName
   situation: string
   thought: string
   answer: AnswerId
@@ -29,19 +43,27 @@ export function judge(encounter: Encounter, picked: AnswerId): Verdict {
   return 'miss'
 }
 
+// Every ghost behind a thought, so that overlapping ghosts can leave together.
+export function ghostsBehind(encounter: Encounter): AnswerId[] {
+  return [encounter.answer, ...(encounter.alsoFair ?? [])].filter((id) => id !== 'no-ghost')
+}
+
 export const choices: Choice[] = [
   {
     id: 'all-or-nothing',
+    ghostName: 'The Black-and-White Cookie',
     name: 'All-or-Nothing',
     definition: 'Sees only two extremes, with nothing in between.',
   },
   {
     id: 'mind-reading',
+    ghostName: 'Fortuna Mind Reader',
     name: 'Mind Reading',
     definition: 'Claims to know what someone else is thinking.',
   },
   {
     id: 'catastrophizing',
+    ghostName: 'Kat Astrophe',
     name: 'Catastrophizing',
     definition: 'Predicts the worst and treats it as certain.',
   },
