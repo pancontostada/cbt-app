@@ -4,6 +4,8 @@ export type AnswerId =
   | 'catastrophizing'
   | 'no-ghost'
 
+export type GhostId = Exclude<AnswerId, 'no-ghost'>
+
 export type VillagerName =
   | 'Mara'
   | 'Tomas'
@@ -44,7 +46,7 @@ export function judge(encounter: Encounter, picked: AnswerId): Verdict {
 }
 
 // Every ghost behind a thought, so that overlapping ghosts can leave together.
-export function ghostsBehind(encounter: Encounter): AnswerId[] {
+export function ghostsBehind(encounter: Encounter): GhostId[] {
   return [encounter.answer, ...(encounter.alsoFair ?? [])].filter((id) => id !== 'no-ghost')
 }
 
@@ -73,6 +75,10 @@ export const choices: Choice[] = [
     definition: 'It may hurt, but the thought fits the facts.',
   },
 ]
+
+export function choiceById(id: AnswerId): Choice {
+  return choices.find((choice) => choice.id === id)!
+}
 
 export const encounters: Encounter[] = [
   {
