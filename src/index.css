@@ -51,6 +51,10 @@ blockquote:focus {
   color: var(--lamp);
 }
 
+a {
+  color: var(--lamp);
+}
+
 /* Buttons */
 
 button {
@@ -70,6 +74,18 @@ button:focus-visible {
 
 button:disabled {
   cursor: default;
+}
+
+a.primary {
+  display: inline-block;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.primary:disabled {
+  background: #a9b3a4;
 }
 
 .primary {
@@ -349,6 +365,364 @@ blockquote::before {
   color: var(--lamp);
 }
 
+/* Top bar and panels */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 0;
+}
+
+.tab {
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--paper);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--paper);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.total {
+  margin-left: auto;
+  color: var(--lamp);
+  font-weight: 800;
+}
+
+dialog {
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: 88vh;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  background: var(--moss);
+  color: var(--paper);
+}
+
+dialog::backdrop {
+  background: rgb(13 27 32 / 75%);
+}
+
+.panel {
+  padding: 1rem;
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.gallery,
+.backpack,
+.scores {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery li {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.gallery .unknown {
+  background: var(--night);
+  color: var(--paper);
+}
+
+.gallery .ghost {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+/* Unmet ghosts are only a dark shape. */
+.unknown .ghost {
+  animation: none;
+  filter: brightness(0) drop-shadow(0 0 1px #7fb0a6) drop-shadow(0 0 1px #7fb0a6);
+}
+
+.gallery span > *,
+.backpack span > *,
+.rune-hint strong {
+  display: block;
+}
+
+.gallery em,
+.backpack em,
+.card em {
+  font-style: normal;
+}
+
+.gallery em,
+.card em {
+  color: #a33b17;
+}
+
+.backpack em {
+  color: var(--lamp);
+}
+
+.backpack li,
+.rune-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.rune {
+  flex: none;
+  width: 3.25rem;
+}
+
+/* Story */
+
+.scene {
+  position: relative;
+  height: clamp(11rem, 27vh, 18rem);
+  margin: 0.75rem 0;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+}
+
+.scene-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-cast {
+  position: absolute;
+  inset: auto 0 0.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.scene-cast > * {
+  flex: 0 1 9rem;
+  min-width: 0;
+  animation: spooky-in 1s both;
+}
+
+.scene-cast .ghost {
+  flex-basis: 7rem;
+  margin-bottom: 1rem;
+  animation: spooky-in 1s both, hover 1.1s 1s ease-in-out infinite;
+}
+
+.scene-cast .rune {
+  flex-basis: 4.5rem;
+  margin-bottom: 2rem;
+  animation: hover 1.6s ease-in-out infinite;
+}
+
+.wanderer {
+  overflow: visible;
+}
+
+.fog {
+  animation: drift 7s ease-in-out infinite alternate;
+}
+
+.narration {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 0.875rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.card p {
+  margin: 0.25rem 0 0;
+}
+
+.card em {
+  display: block;
+}
+
+.card .whisper {
+  margin-top: 0.5rem;
+  font-weight: 800;
+}
+
+.flows {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.flows span {
+  display: block;
+  font-weight: 500;
+}
+
+.small {
+  font-size: 0.95rem;
+}
+
+/* Villager logs */
+
+.log {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.log .villager {
+  flex: 0 0 30%;
+  min-width: 0;
+  max-width: 11rem;
+}
+
+.log .card {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+mark {
+  padding: 0 0.15em;
+  border-radius: 0.25em;
+  background: #ffe08c;
+  color: inherit;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+}
+
+dt {
+  font-weight: 800;
+}
+
+dd {
+  margin: 0;
+}
+
+.step-holder:focus {
+  outline: none;
+}
+
+.step {
+  padding-bottom: 1.5rem;
+}
+
+.step > p {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.step > .primary {
+  margin-top: 0.75rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  font-size: 1rem;
+}
+
+.facts ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+fieldset {
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+fieldset label {
+  display: inline-block;
+  margin-right: 1rem;
+  padding: 0.4rem 0;
+}
+
+.meter {
+  position: relative;
+  height: 2.5rem;
+  margin: 0.75rem 0;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--night);
+}
+
+.meter-fill {
+  width: var(--after);
+  height: 100%;
+  background: var(--ember);
+  animation: ease-off 1.6s 0.4s ease-out both;
+}
+
+.meter span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.step > .xp {
+  color: var(--lamp);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -443,6 +817,18 @@ blockquote::before {
 @keyframes hover {
   50% {
     transform: translateY(-5px) scale(0.97, 1.04);
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(28px);
+  }
+}
+
+@keyframes ease-off {
+  from {
+    width: var(--before);
   }
 }
 

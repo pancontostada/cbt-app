@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Ghost } from './Ghost'
 import { GhostExit, type LeavingGhost } from './GhostExit'
+import { RuneStone } from './RuneStone'
 import { StreamedText } from './StreamedText'
 import { Villager } from './Villager'
 import {
@@ -12,6 +13,7 @@ import {
   type Verdict,
 } from './encounters'
 import { prefersReducedMotion } from './motion'
+import { runeAgainst, runeById } from './runes'
 
 type Props = {
   encounter: Encounter
@@ -104,7 +106,7 @@ export function EncounterScreen({ encounter, number, total, onDone }: Props) {
         <section ref={choicesRef} className="choices">
           <h2>Which ghost is behind this thought?</h2>
           {choices.map((choice) => {
-            const gone = solved && ghostsBehind(encounter).includes(choice.id)
+            const gone = solved && ghostsBehind(encounter).some((id) => id === choice.id)
             return (
               <button
                 key={choice.id}
@@ -132,6 +134,16 @@ export function EncounterScreen({ encounter, number, total, onDone }: Props) {
             <div className="note">
               <h3>{feedbackTitle(verdict, encounter.answer)}</h3>
               <p>{encounter.feedback[picked]}</p>
+              {solved &&
+                ghostsBehind(encounter).map((id) => (
+                  <p key={id} className="rune-hint">
+                    <RuneStone id={runeAgainst[id]} />
+                    <span>
+                      <strong>{runeById(runeAgainst[id]).name}</strong>
+                      {runeById(runeAgainst[id]).question}
+                    </span>
+                  </p>
+                ))}
             </div>
           )}
         </div>

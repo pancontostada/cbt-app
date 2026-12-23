@@ -1,25 +1,85 @@
-import { useState } from 'react'
-import { EncounterScreen } from './EncounterScreen'
-import { ResultsScreen } from './ResultsScreen'
-import { encounters, type AnswerId } from './encounters'
+import { useEffect, useSyncExternalStore } from 'react'
+import { Backpack } from './Backpack'
+import { Gallery } from './Gallery'
+import { LogFlow } from './LogFlow'
+import { Panel } from './Panel'
+import { StoryFlow } from './StoryFlow'
+import { VillageScene } from './VillageScene'
+import { Wanderer } from './Wanderer'
+import { useProgress } from './progress'
+import { runes } from './runes'
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+
+// Each flow has its own link, so testers can be sent straight to one: /#/story or /#/log
+function useRoute() {
+  return useSyncExternalStore(subscribe, () => window.location.hash.replace(/^#\/?/, ''))
+}
+
+function Home({ onReset, started }: { onReset: () => void; started: boolean }) {
+  return (
+    <main>
+      <h1>Haunted Village</h1>
+      <VillageScene haunted>
+        <Wanderer />
+      </VillageScene>
+      <p>Ghosts are whispering to the villagers. Learn to spot them, name them, and answer back.</p>
+      <nav className="flows">
+        <a className="primary" href="#/story">
+          The haunting of Wicksend
+          <span>Start here. Meet the ghosts and free the village.</span>
+        </a>
+        <a className="primary" href="#/log">
+          Villager logs
+          <span>Work through a villager's whole thought, from ghost to answer.</span>
+        </a>
+      </nav>
+      {started && (
+        <button type="button" className="tab" onClick={onReset}>
+          Clear my ghosts, runes and XP
+        </button>
+      )}
+      <p className="small">This game teaches thinking skills from CBT. It isn't therapy or medical advice.</p>
+    </main>
+  )
+}
 
 export default function App() {
-  // The first pick for each finished encounter, in order. Its length is our place in the round.
-  const [firstPicks, setFirstPicks] = useState<AnswerId[]>([])
-  const current = encounters[firstPicks.length]
+  const route = useRoute()
+  const game = useProgress()
+  const { progress, xp } = game
+  // The log flow lends every rune, for players who haven't been through the story.
+  const held = route === 'log' ? runes.map(({ id }) => id) : progress.runes
 
-  if (!current) {
-    return <ResultsScreen firstPicks={firstPicks} onReplay={() => setFirstPicks([])} />
-  }
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [route])
 
   return (
-    <EncounterScreen
-      // A new key gives each villager a fresh screen, with no leftover picks.
-      key={current.villager}
-      encounter={current}
-      number={firstPicks.length + 1}
-      total={encounters.length}
-      onDone={(firstPick) => setFirstPicks([...firstPicks, firstPick])}
-    />
+    <>
+      <div className="bar">
+        <a className="tab" href="#/">
+          Home
+        </a>
+        <Panel label="Ghosts" title="Ghost gallery">
+          <Gallery met={progress.ghosts} />
+        </Panel>
+        <Panel label="Backpack" title="Your backpack">
+          <Backpack held={held} />
+        </Panel>
+        <span className="total">{xp} XP</span>
+      </div>
+      {route === 'story' && <StoryFlow game={game} />}
+      {route === 'log' && <LogFlow game={game} />}
+      {route !== 'story' && route !== 'log' && (
+        <Home
+          onReset={game.reset}
+          started={progress.ghosts.length + progress.runes.length + xp > 0}
+        />
+      )}
+    </>
   )
 }

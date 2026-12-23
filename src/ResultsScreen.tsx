@@ -1,18 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Ghost } from './Ghost'
 import { Villager } from './Villager'
-import { choices, encounters, judge, type AnswerId } from './encounters'
+import { choiceById, judge, type AnswerId, type Encounter } from './encounters'
 
 type Props = {
+  title: string
+  encounters: Encounter[]
   firstPicks: AnswerId[]
-  onReplay: () => void
+  children: ReactNode
 }
 
-function nameOf(id: AnswerId) {
-  return choices.find((choice) => choice.id === id)?.name
-}
-
-export function ResultsScreen({ firstPicks, onReplay }: Props) {
+export function ResultsScreen({ title, encounters, firstPicks, children }: Props) {
   const topRef = useRef<HTMLHeadingElement>(null)
   const missed = encounters.filter((encounter, i) => judge(encounter, firstPicks[i]) === 'miss')
 
@@ -24,7 +22,7 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
   return (
     <main>
       <h1 ref={topRef} tabIndex={-1}>
-        The village is quiet
+        {title}
       </h1>
       <div className="village">
         {encounters.map(({ villager }) => (
@@ -45,7 +43,7 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
                 <Ghost id={encounter.answer} />
                 <span>
                   {encounter.villager}: “{encounter.thought}”
-                  <strong>{nameOf(encounter.answer)}</strong>
+                  <strong>{choiceById(encounter.answer).name}</strong>
                 </span>
               </li>
             ))}
@@ -53,15 +51,7 @@ export function ResultsScreen({ firstPicks, onReplay }: Props) {
         </>
       )}
 
-      <h2>One thing to try</h2>
-      <p>
-        These ghosts don't only haunt villagers. If one visits you this week, see if you can name it.
-        You don't have to tell anyone.
-      </p>
-
-      <button type="button" className="primary" onClick={onReplay}>
-        Play again
-      </button>
+      {children}
     </main>
   )
 }

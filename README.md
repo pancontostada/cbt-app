@@ -9,7 +9,12 @@ head than your own, and practising there may help you do it for yourself.
 
 **[Play it](https://cbt-app-two.vercel.app/)**
 
-**Status:** milestone 1, an animated round of ten thoughts.
+**Status:** testing two flows with players.
+
+- **The story** (`/#/story`): a wandering samurai meets three ghosts, collects
+  runes (CBT techniques), and frees ten villagers.
+- **Villager logs** (`/#/log`): a full CBT thought log. Name the ghosts, choose
+  runes, and write a reframe that Claude grades.
 
 This is an educational project. It is not therapy or medical advice.
 
@@ -20,21 +25,19 @@ npm install
 npm run dev
 ```
 
+The log flow's AI grader needs an `ANTHROPIC_API_KEY` in the environment. Without
+one, players get a self-check instead.
+
 ## How it's organized
 
-- `src/encounters.ts`: the ghosts, villagers and feedback, plus the rule for judging answers
-- `src/App.tsx`: tracks progress through the round
-- `src/EncounterScreen.tsx`: one villager's thought
-- `src/ResultsScreen.tsx`: the end of the round
-- `src/Ghost.tsx` and `src/Villager.tsx`: the original cast, drawn as SVG
-- `src/StreamedText.tsx` and `src/GhostExit.tsx`: the letter-by-letter text and the ghosts' exit
+- `src/StoryFlow.tsx`, `src/Round.tsx`, `src/EncounterScreen.tsx`: the story flow
+- `src/LogFlow.tsx`: the log flow
+- `src/encounters.ts`, `src/logs.ts`, `src/runes.ts`: the game's content
+- `src/scoring.ts`: turns answers into a drop in intensity, and XP
+- `api/grade.ts`: the serverless function that asks Claude to grade a reframe
+- `src/Ghost.tsx`, `src/Villager.tsx`, `src/Wanderer.tsx`: the original cast, as SVG
 
-## Roadmap
+## Privacy
 
-0. One encounter
-1. A 10-thought round with three ghosts, plus thoughts with no ghost (this version)
-2. One polished ghost battle
-3. Ghosts that return on a spaced review schedule
-4. All nine ghosts
-5. A full thought record for a villager
-6. An optional private log, stored on the player's device
+Game progress stays in the player's browser. Reframes are sent to Anthropic for
+grading. The game doesn't store or log them.
