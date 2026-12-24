@@ -82,10 +82,7 @@ function GhostStep({
     setChecked(true)
     const fresh = log.ghosts.filter((id) => !game.progress.ghosts.includes(id))
     game.meet(...log.ghosts)
-    // Wait a frame, so that the ones you named fly off looking spooked.
-    requestAnimationFrame(() => {
-      for (const id of fresh) flyInto(choicesRef.current?.querySelector(`.ghost-${id}`), 'gallery-icon')
-    })
+    for (const id of fresh) flyInto(choicesRef.current?.querySelector(`.ghost-${id}`), 'gallery-icon')
   }
 
   return (
@@ -104,7 +101,7 @@ function GhostStep({
               disabled={checked}
               onClick={() => setPicks(toggle(picks, id))}
             >
-              <Ghost id={id} mood={checked && present && picks.includes(id) ? 'spooked' : 'smug'} />
+              <Ghost id={id} />
               <span>
                 <strong>{name}</strong>
                 <em>{ghostName}</em>
@@ -136,11 +133,9 @@ function GhostStep({
 
 function RuneStep({
   log,
-  named,
   onDone,
 }: {
   log: VillagerLog
-  named: GhostId[]
   onDone: (picks: RuneId[]) => void
 }) {
   const [picks, setPicks] = useState<RuneId[]>([])
@@ -178,7 +173,7 @@ function RuneStep({
         key={String(used)}
         ghosts={log.ghosts.map((id) => ({
           id,
-          mood: quieted.includes(id) ? 'peaceful' : !used && named.includes(id) ? 'spooked' : 'smug',
+          mood: quieted.includes(id) ? 'peaceful' : 'smug',
           gone: leaving.some((ghost) => ghost.id === id),
         }))}
       >
@@ -243,7 +238,7 @@ function ReframeStep({
         {picks.map((rune) => (
           <li key={rune}>
             <RuneObject id={rune} />
-            <span>{runeById(rune).question}</span>
+            <span>{runeById(rune).instruction}</span>
           </li>
         ))}
       </ul>
@@ -398,7 +393,6 @@ function LogScreen({ log, game, last, onNext }: { log: VillagerLog; game: Game; 
         {step.name === 'runes' && (
           <RuneStep
             log={log}
-            named={ghosts}
             onDone={(chosen) => {
               setPicks(chosen)
               setStep({ name: 'reframe' })

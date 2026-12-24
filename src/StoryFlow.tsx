@@ -93,7 +93,7 @@ const opening: Scene[] = [
         <RuneObject id="friend" />
       </>
     ),
-    text: 'Every ghost hides something. A rune shows it again. The portrait helps a little with any ghost, but each ghost has one rune it can\'t stand.',
+    text: 'The portrait helps a little with any ghost. But each ghost also has one rune it can\'t stand.',
     next: 'Go to Amon',
   },
 ]

@@ -5,40 +5,35 @@ export type RuneId = 'evidence' | 'shades' | 'likelihood' | 'friend'
 export type Rune = {
   id: RuneId
   name: string
-  skill: string
-  question: string
-  // What it puts back. Worded to answer what one of the ghosts hides.
-  shows: string
+  instruction: string
+  // The instruction put to use, on a thought that isn't in the game.
+  example: string
 }
 
 export const runes: Rune[] = [
   {
     id: 'friend',
     name: 'Portrait of a Kind Friend',
-    skill: 'Talk to yourself like a good friend',
-    question: 'What would you say to a friend who had this thought?',
-    shows: 'Softens any ghost, but rarely finishes one off alone.',
+    instruction: 'Talk to yourself like you would to a good friend.',
+    example: "It's okay that you didn't do well on the test. You tried as best you could\u00a0:)",
   },
   {
     id: 'evidence',
     name: 'Balance of Evidence',
-    skill: 'Weigh the evidence',
-    question: "What facts support this thought, and what facts don't?",
-    shows: 'Shows which parts are facts and which are guesses.',
+    instruction: 'Separate the facts from the guesses.',
+    example: "He frowned. That's a fact. But I can't know he's mad at me unless he tells me.",
   },
   {
     id: 'shades',
     name: 'The Gray Scale',
-    skill: 'Look for the shades of gray',
-    question: 'On a scale from 0 to 100, where does this really sit?',
-    shows: 'Shows everything between two extremes.',
+    instruction: 'Rate it from 0 to 100.',
+    example: 'I burned the rice, but the rest was tasty. Dinner was an 80, not a zero.',
   },
   {
     id: 'likelihood',
     name: 'Pachinko of Power',
-    skill: 'Ask what is most likely',
-    question: 'What is the worst, the best, and the most likely way this goes?',
-    shows: 'Shows every way things could land, and where they usually do.',
+    instruction: 'Name the worst, the best and the most likely ending.',
+    example: "Worst: I miss the train. Best: I'm early. Most likely: I'm right on time.",
   },
 ]
 

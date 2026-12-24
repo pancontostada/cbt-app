@@ -1,22 +1,26 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Ghost } from './Ghost'
+import { Ghost, type GhostMood } from './Ghost'
 import { RuneObject } from './RuneObject'
 import type { GhostId } from './encounters'
 import { runeAgainst } from './runes'
 
 export type LeavingGhost = { id: GhostId; from: DOMRect }
 
+// These match the ghost-exit and rune-strike animations in index.css.
 const HIT_MS = 1000
-const EXIT_MS = 3400
+const CALM_MS = 2500
+const EXIT_MS = 4200
 
-// The right rune lands: each ghost comes forward, closes its eyes in peace, and fades away.
+// The ghost comes forward still smug, the rune lands and spooks it, then it finds peace and fades.
 export function GhostExit({ ghosts, onDone }: { ghosts: LeavingGhost[]; onDone: () => void }) {
-  const [peaceful, setPeaceful] = useState(false)
+  const [mood, setMood] = useState<GhostMood>('smug')
 
   useEffect(() => {
-    const calm = setTimeout(() => setPeaceful(true), HIT_MS)
+    const hit = setTimeout(() => setMood('spooked'), HIT_MS)
+    const calm = setTimeout(() => setMood('peaceful'), CALM_MS)
     const done = setTimeout(onDone, EXIT_MS)
     return () => {
+      clearTimeout(hit)
       clearTimeout(calm)
       clearTimeout(done)
     }
@@ -40,7 +44,7 @@ export function GhostExit({ ghosts, onDone }: { ghosts: LeavingGhost[]; onDone: 
         return (
           <div key={id}>
             <div className="exit-ghost" style={style}>
-              <Ghost id={id} mood={peaceful ? 'peaceful' : 'spooked'} />
+              <Ghost id={id} mood={mood} />
             </div>
             <div
               className="exit-rune"

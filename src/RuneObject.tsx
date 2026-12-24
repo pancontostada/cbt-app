@@ -43,38 +43,25 @@ function Portrait() {
   )
 }
 
-// A single fish scale, running through every gray between white and black.
+// A single fish scale, painted like a color swatch: light gray to dark gray.
 function GrayScale() {
   const id = useId()
   const scale = 'M22 30Q34 34 42 22q8-12 18-14 10 2 18 14 8 12 20 8 16 26 8 50-10 30-46 33-36-3-46-33-8-24 8-50Z'
   return (
     <>
-      <defs>
-        <linearGradient id={`${id}ombre`} x1="0" x2="1" y1=".2" y2=".6">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset=".5" stopColor="#9b9ba8" />
-          <stop offset="1" stopColor="#23222c" />
-        </linearGradient>
-        <linearGradient id={`${id}sheen`} x1="0" x2="1">
-          <stop offset="0" stopColor="#bfe9e6" />
-          <stop offset=".5" stopColor="#e9c9e8" />
-          <stop offset="1" stopColor="#8f86b8" />
-        </linearGradient>
-        <clipPath id={`${id}edge`}>
-          <path d={scale} />
-        </clipPath>
-      </defs>
-      <path fill={`url(#${id}ombre)`} d={scale} />
-      {/* Growth rings, as on a real scale. */}
-      <g clipPath={`url(#${id}edge)`} fill="none" stroke={`url(#${id}sheen)`} strokeWidth="2.500" opacity=".75">
-        <circle cx="60" cy="30" r="13" />
-        <circle cx="60" cy="33" r="25" />
-        <circle cx="60" cy="36" r="37" />
-        <circle cx="60" cy="39" r="49" />
-        <circle cx="60" cy="42" r="61" />
-      </g>
-      <path stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".85" d="M21 50q-3 14 2 27" />
-      <path {...line} fill="none" d={scale} />
+      <linearGradient id={id} x1="0" x2="1">
+        <stop offset=".04" stopColor="#f2f2f2" />
+        <stop offset=".96" stopColor="#2b2b2b" />
+      </linearGradient>
+      <path {...line} fill={`url(#${id})`} d={scale} />
+      <path
+        stroke={ink}
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        opacity=".3"
+        d="M42 36q18 22 36 0M32 46q28 36 56 0M24 58q36 46 72 0"
+      />
     </>
   )
 }

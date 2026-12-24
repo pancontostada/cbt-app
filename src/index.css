@@ -286,15 +286,7 @@ blockquote::before {
   transform-origin: 50% 90%;
 }
 
-/* Every ghost idles in its own way. */
-.ghost-mind-reading {
-  animation: sway 3.4s ease-in-out infinite;
-}
-
-.ghost-all-or-nothing {
-  animation: wobble 2.2s ease-in-out infinite;
-}
-
+/* Only Kat bobs, on her cloud. Fortuna's crystal ball and the Cookie's mouth do the moving for them. */
 .ghost-catastrophizing {
   animation: hover 1.3s ease-in-out infinite;
 }
@@ -309,33 +301,24 @@ blockquote::before {
   animation: lid 5s infinite;
 }
 
-.squiggle {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.ghost-smug .squiggle {
-  animation: squiggle 3s ease-in-out infinite;
-}
-
 .paw {
   transform-origin: 82px 68px;
   animation: beckon 1.3s ease-in-out infinite;
 }
 
+.rain {
+  animation: rain 0.9s linear infinite;
+}
+
 .bolt {
-  animation: strike 2.1s infinite both;
+  animation: strike 9s infinite both;
 }
 
 .bolt:nth-child(2) {
-  animation-delay: 0.9s;
+  animation-delay: 5.2s;
 }
 
-.bolt:nth-child(3) {
-  animation-delay: 0.35s;
-}
-
-/* A named ghost takes a hit, then trembles. */
+/* The rune lands: a hit, then a tremble until peace sets in. */
 .ghost-spooked .ghost-hit {
   transform-origin: 60px 60px;
   animation: hit 0.6s both, tremble 0.18s 0.6s linear infinite;
@@ -409,13 +392,13 @@ blockquote::before {
 
 .exit-ghost {
   position: absolute;
-  animation: ghost-exit 3.4s both;
+  animation: ghost-exit 4.2s both;
 }
 
 .exit-rune {
   position: absolute;
   filter: drop-shadow(0 0 1.2rem var(--lamp));
-  animation: rune-strike 3.4s both;
+  animation: rune-strike 4.2s both;
 }
 
 .exit-rune .rune {
@@ -731,17 +714,21 @@ dialog::backdrop {
 }
 
 .rune-overlay .found,
-.rune-overlay .skill {
+.rune-overlay .example {
   color: var(--lamp);
 }
 
-.rune-overlay .question {
+.rune-overlay .instruction {
   font-size: 1.375rem;
   line-height: 1.3;
 }
 
 .rune-overlay .primary {
   margin-top: 1rem;
+}
+
+.rune-overlay .example {
+  margin-top: 0.5rem;
 }
 
 .rune-glow {
@@ -1112,8 +1099,8 @@ fieldset label {
     transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
     animation-timing-function: cubic-bezier(0.3, 1.4, 0.6, 1);
   }
-  22%,
-  60% {
+  20%,
+  75% {
     opacity: 1;
     transform: none;
   }
@@ -1129,11 +1116,11 @@ fieldset label {
     opacity: 0;
     transform: translateY(40vh) scale(0.5);
   }
-  26% {
+  24% {
     opacity: 1;
     transform: translateY(-1.5rem) scale(1.15);
   }
-  34%,
+  32%,
   75% {
     opacity: 1;
     transform: none;
@@ -1147,27 +1134,6 @@ fieldset label {
   from {
     opacity: 0;
     transform: scale(0.2) rotate(-25deg);
-  }
-}
-
-@keyframes sway {
-  25% {
-    transform: translateX(-5px) rotate(-4deg);
-  }
-  75% {
-    transform: translateX(5px) rotate(4deg);
-  }
-}
-
-@keyframes wobble {
-  30% {
-    transform: rotate(-6deg);
-  }
-  50% {
-    transform: scale(1.05, 0.93);
-  }
-  75% {
-    transform: rotate(6deg);
   }
 }
 
@@ -1204,21 +1170,6 @@ fieldset label {
   }
 }
 
-@keyframes squiggle {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
-  65%,
-  85% {
-    transform: scaleY(-1);
-  }
-  75% {
-    transform: scaleY(1);
-  }
-}
-
 @keyframes beckon {
   50% {
     transform: rotate(16deg);
@@ -1227,23 +1178,39 @@ fieldset label {
 
 @keyframes strike {
   0%,
-  55% {
+  90% {
     opacity: 0;
     transform: translateY(-18px) scaleY(0.4);
   }
-  62% {
+  92% {
     opacity: 1;
     transform: translateY(2px);
   }
-  68% {
+  93.5% {
     opacity: 0.3;
   }
-  74% {
+  95% {
     opacity: 1;
+    transform: translateY(2px);
   }
   100% {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+
+@keyframes rain {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, 20px);
   }
 }
 

@@ -11,7 +11,7 @@ const noop = () => {}
 export function RuneOverlay({ id, onTake }: { id: RuneId; onTake: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
-  const { name, skill, question, shows } = runeById(id)
+  const { name, instruction, example } = runeById(id)
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal()
@@ -37,12 +37,11 @@ export function RuneOverlay({ id, onTake }: { id: RuneId; onTake: () => void }) 
         <RuneObject id={id} />
       </div>
       <h2 id="rune-name">{name}</h2>
-      <p className="skill">{skill}</p>
-      <p className="question">
-        <StreamedText text={question} delay={900} onDone={noop} />
+      <p className="instruction">
+        <StreamedText text={instruction} delay={900} onDone={noop} />
       </p>
-      <p>
-        <StreamedText text={shows} delay={1300 + streamDuration(question)} onDone={noop} />
+      <p className="example">
+        <StreamedText text={`“${example}”`} delay={1300 + streamDuration(instruction)} onDone={noop} />
       </p>
       <button type="button" className="primary" onClick={take}>
         {id === 'friend' ? 'Keep it close' : 'Put it in your backpack'}

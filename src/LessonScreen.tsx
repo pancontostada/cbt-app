@@ -48,9 +48,8 @@ export function LessonScreen({
   }, [])
 
   function nameGhost() {
-    // Copy the ghost once it has turned pale, so the gallery catches it spooked.
+    flyInto(sceneRef.current?.querySelector('.ghost'), 'gallery-icon')
     setStep('named')
-    requestAnimationFrame(() => flyInto(sceneRef.current?.querySelector('.ghost'), 'gallery-icon'))
     game.meet(ghost)
   }
 
@@ -78,7 +77,7 @@ export function LessonScreen({
             name="Amon"
             mood={step === 'haunted' ? 'haunted' : freed && last ? 'calm' : 'hopeful'}
           />
-          {!freed && <Ghost id={ghost} mood={step === 'haunted' ? 'smug' : 'spooked'} />}
+          {!freed && <Ghost id={ghost} />}
         </VillageScene>
       </div>
 
@@ -116,12 +115,8 @@ export function LessonScreen({
           <div className="card with-rune">
             <RuneObject id={rune.id} />
             <div>
-              <p>
-                <strong>{name}</strong> hides {hides}.
-              </p>
-              <p>
-                <strong>{rune.name}</strong> {rune.shows.replace(/^S/, 's')}
-              </p>
+              <strong>{rune.name}</strong>
+              <p>{rune.instruction}</p>
             </div>
           </div>
           <button

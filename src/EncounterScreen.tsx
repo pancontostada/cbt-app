@@ -163,7 +163,7 @@ export function EncounterScreen({ encounter, number, total, onDone }: Props) {
             <GhostTray
               // A new key closes any open reminder, so it can't cover the rune's reply.
               key={rune}
-              ghosts={[{ id: target, mood: rune ? 'smug' : 'spooked', gone: leaving.length > 0 }]}
+              ghosts={[{ id: target, mood: 'smug', gone: leaving.length > 0 }]}
             >
               <p>{rune ? runeReplies[target][rune] : 'What is this ghost hiding? Tap it for a reminder.'}</p>
             </GhostTray>

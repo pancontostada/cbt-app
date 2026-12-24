@@ -6,15 +6,14 @@ export function Backpack({ held }: { held: RuneId[] }) {
   return (
     <ul className="backpack">
       {held.map((id) => {
-        const { name, skill, question, shows } = runeById(id)
+        const { name, instruction, example } = runeById(id)
         return (
           <li key={id}>
             <RuneObject id={id} />
             <span>
               <strong>{name}</strong>
-              <em>{skill}</em>
-              <span>{question}</span>
-              <span>{shows}</span>
+              <span>{instruction}</span>
+              <em>“{example}”</em>
             </span>
           </li>
         )

@@ -1,7 +1,7 @@
 const ink = '#1d1a2b'
 const line = { stroke: ink, strokeWidth: 3.5, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
-// The player: a wandering samurai. His hat hides half his face, but there's a flower tucked in the brim.
+// The player: a wandering samurai. His hat is pulled down over his eyes.
 export function Wanderer() {
   return (
     <svg className="wanderer" viewBox="0 0 180 204" aria-hidden="true">
@@ -29,33 +29,17 @@ export function Wanderer() {
         <circle {...line} strokeWidth="3" cx="119" cy="148" r="6" fill="#e2ab7c" />
         {/* The face: a soft jaw, in the hat's shadow. */}
         <path {...line} fill="#e2ab7c" d="M63 76h54q3 21-8 32-9 8-19 8t-19-8q-11-11-8-32Z" />
-        <path fill="#a86f55" d="M65 78h50q1 7 0 11-25 7-50 0-1-4 0-11Z" />
+        <path fill="#a86f55" d="M65 80h50q1 12 0 18-25 7-50 0-1-6 0-18Z" />
         <path fill={ink} d="M61 72q-5 14 1 25 5-4 5-14ZM119 72q5 14-1 25-5-4-5-14Z" />
-        <g className="eyes">
-          <path fill="#fff8ea" d="M70 91q8-7 16 0-1 8-8 8t-8-8ZM110 91q-8-7-16 0 1 8 8 8t8-8Z" />
-          <circle cx="79" cy="92" r="5" fill={ink} />
-          <circle cx="101" cy="92" r="5" fill={ink} />
-          <circle cx="80.500" cy="92" r="1.500" fill="#fff" />
-          <circle cx="102.500" cy="92" r="1.500" fill="#fff" />
-          <path {...line} strokeWidth="3" fill="none" d="M69 91q8-7 17 0M111 91q-8-7-17 0" />
-        </g>
-        <path {...line} strokeWidth="2.500" fill="none" d="M85 106h10" />
+        <path {...line} strokeWidth="2.500" fill="none" d="M85 107h10" />
         {/* The scarf, up to the chin. */}
         <path {...line} fill="#c23b46" d="M65 108q25 14 50 0 6 6 2 14-27 13-54 0-4-8 2-14Z" />
         <path stroke="#8f2632" strokeWidth="2.500" strokeLinecap="round" fill="none" d="M72 119q18 6 34 1" />
-        {/* The straw hat, pulled low. */}
-        <path {...line} fill="#cfa35c" d="M89 27q7-3 13 3 28 18 57 48 2 4-3 5-66 15-132 0-5-1-3-5 32-34 68-51Z" />
-        <path fill="#a97e3f" d="M22 80q68 15 136 0 0 3-3 3-65 14-130 0-3 0-3-3Z" />
-        <path stroke="#a97e3f" strokeWidth="2.500" strokeLinecap="round" fill="none" d="M88 34Q62 52 46 74M94 34l-3 47M101 35q22 18 34 39M64 47q28 9 57 0M45 62q46 13 91 0" />
-        <g transform="translate(128 70)">
-          <g {...line} strokeWidth="2" fill="#fbd3dc">
-            <circle cy="-6" r="4.500" />
-            <circle cx="6" cy="-1" r="4.500" />
-            <circle cx="4" cy="6" r="4.500" />
-            <circle cx="-4" cy="6" r="4.500" />
-            <circle cx="-6" cy="-1" r="4.500" />
-          </g>
-          <circle r="3.500" fill="#e6b84f" />
+        {/* The straw hat, pulled low over his eyes. */}
+        <g transform="translate(0 9)">
+          <path {...line} fill="#cfa35c" d="M89 27q7-3 13 3 28 18 57 48 2 4-3 5-66 15-132 0-5-1-3-5 32-34 68-51Z" />
+          <path fill="#a97e3f" d="M22 80q68 15 136 0 0 3-3 3-65 14-130 0-3 0-3-3Z" />
+          <path stroke="#a97e3f" strokeWidth="2.500" strokeLinecap="round" fill="none" d="M88 34Q62 52 46 74M94 34l-3 47M101 35q22 18 34 39M64 47q28 9 57 0M45 62q46 13 91 0" />
         </g>
       </g>
     </svg>

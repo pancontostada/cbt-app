@@ -11,7 +11,7 @@ type Props = {
 export function RuneChoice({ options, picks, disabled, onPick }: Props) {
   return (
     <div className="choices">
-      {options.map(({ id, name, shows }) => (
+      {options.map(({ id, name, instruction }) => (
         <button
           key={id}
           type="button"
@@ -23,7 +23,7 @@ export function RuneChoice({ options, picks, disabled, onPick }: Props) {
           <RuneObject id={id} />
           <span>
             <strong>{name}</strong>
-            <span className="definition">{shows}</span>
+            <span className="definition">{instruction}</span>
           </span>
         </button>
       ))}

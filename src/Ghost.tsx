@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import type { AnswerId } from './encounters'
+import { prefersReducedMotion } from './motion'
 
 const ink = '#1d1a2b'
 const line = { stroke: ink, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
-// Smug while it haunts, spooked once it's named, peaceful when the right rune answers it.
+// Smug while it haunts, spooked for a moment when the right rune lands, then peaceful.
 export type GhostMood = 'smug' | 'spooked' | 'peaceful'
 
 type Faces = Record<GhostMood, ReactNode>
@@ -92,11 +93,48 @@ const cookieFaces: Faces = {
   ),
 }
 
+// The Cookie's mouth is a radio wave: mostly a steady hum, with a burst of static now and then.
+const FRAMES = 60
+const BURST_FROM = 36
+
+function wave(frame: number, from: number, to: number) {
+  const burst = frame < BURST_FROM ? 0 : Math.sin((Math.PI * (frame - BURST_FROM)) / (FRAMES - BURST_FROM))
+  const time = burst * 9
+  let d = ''
+  for (let x = from; x <= to; x++) {
+    const hum = Math.sin((x - 36) * 0.42) * 2.5
+    // The wave bunches up and spreads out along its length, as FM does.
+    const static_ = Math.sin((x - 36) * 0.85 + 2.4 * Math.sin((x - 36) * 0.16 + time) + time * 2) * 9
+    const edge = Math.min(1, (x - 34) / 6, (86 - x) / 6)
+    d += `${d ? 'L' : 'M'}${x} ${(72 + (hum * (1 - burst) + static_ * burst) * edge).toFixed(1)}`
+  }
+  return d
+}
+
+// Each half of the mouth is drawn in the other half's color.
+const halves = [
+  { color: ink, from: 35, to: 60 },
+  { color: '#fff6e2', from: 60, to: 85 },
+].map(({ color, from, to }) => ({
+  color,
+  still: wave(0, from, to),
+  frames: Array.from({ length: FRAMES + 1 }, (_, frame) => wave(frame, from, to)).join(';'),
+}))
+
+function RadioMouth() {
+  return halves.map(({ color, still, frames }) => (
+    <path key={color} stroke={color} strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" fill="none" d={still}>
+      {!prefersReducedMotion() && (
+        <animate attributeName="d" values={frames} dur="4s" repeatCount="indefinite" />
+      )}
+    </path>
+  ))
+}
+
 // The Black-and-White Cookie: two halves, and no crumbs in the middle.
 function Cookie({ mood }: { mood: GhostMood }) {
-  // Each half of the mouth is drawn in the other half's color.
   const mouth = {
-    smug: ['M35 72q6-9 12 0t13 0', 'M60 72q6-9 12 0t13-2'],
+    smug: null,
     spooked: ['M42 80q5-13 18-12', 'M60 68q13-1 18 12'],
     peaceful: ['M46 69q6 6 14 6', 'M60 75q8 0 14-6'],
   }[mood]
@@ -106,68 +144,79 @@ function Cookie({ mood }: { mood: GhostMood }) {
       <path fill="#fff6e2" d="M60 17c-25 0-41 17-41 40 0 13 7 26 20 31 7 3 14 4 21 4Z" />
       <path fill="#33272f" d="M60 17v75c22 0 41-12 41-35 0-4 0-7-1-10-7 0-12-4-13-10-7-1-11-6-10-12-5-5-11-8-17-8Z" />
       {cookieFaces[mood]}
-      <g className="squiggle">
-        <path {...line} fill="none" d={mouth[0]} />
-        <path stroke="#fff6e2" strokeWidth="4" strokeLinecap="round" fill="none" d={mouth[1]} />
-      </g>
+      {mouth ? (
+        <>
+          <path {...line} fill="none" d={mouth[0]} />
+          <path stroke="#fff6e2" strokeWidth="4" strokeLinecap="round" fill="none" d={mouth[1]} />
+        </>
+      ) : (
+        <RadioMouth />
+      )}
     </>
   )
 }
 
 const katFaces: Faces = {
+  // A lucky cat's closed eyes and small shut mouth, with the slant and brows of something worse.
   smug: (
     <>
-      <path fill="#ffd23f" stroke={ink} strokeWidth="2.500" strokeLinejoin="round" d="M33 29q13 0 21 11-14 6-21-11ZM83 29q-13 0-21 11 14 6 21-11Z" />
-      <path stroke={ink} strokeWidth="3" strokeLinecap="round" d="M44 32v7M72 32v7" />
-      <path {...line} strokeWidth="3" fill="#8f1f35" d="M42 47q8 4 16 0 8 4 16 0-3 12-16 12T42 47Z" />
-      <path fill="#fff" d="m46 49 5 1-3 6ZM70 49l-5 1 3 6Z" />
+      <path {...line} fill="none" d="M34 35q9-3 16 7M82 35q-9-3-16 7" />
+      <path {...line} strokeWidth="3.500" fill="none" d="m35 26 14 7M81 26l-14 7" />
+      <path {...line} strokeWidth="3" fill="none" d="M46 48q6 6 12 0 6 6 14-3" />
     </>
   ),
   spooked: (
     <>
-      <circle {...line} strokeWidth="2.500" cx="45" cy="34" r="8.500" fill="#fff" />
-      <circle {...line} strokeWidth="2.500" cx="71" cy="34" r="8.500" fill="#fff" />
-      <circle cx="45" cy="35" r="2" fill={ink} />
-      <circle cx="71" cy="35" r="2" fill={ink} />
+      <circle {...line} strokeWidth="2.500" cx="44" cy="36" r="8.500" fill="#fff" />
+      <circle {...line} strokeWidth="2.500" cx="72" cy="36" r="8.500" fill="#fff" />
+      <circle cx="44" cy="37" r="2" fill={ink} />
+      <circle cx="72" cy="37" r="2" fill={ink} />
       <path {...line} strokeWidth="3" fill="none" d="m47 53 4-4 4 4 4-4 4 4 4-4 3 4" />
     </>
   ),
   peaceful: (
-    <path {...line} strokeWidth="3.500" fill="none" d="M38 35q7 6 13 0M65 35q7 6 13 0M50 47q4 5 8 0 4 5 8 0" />
+    <path {...line} strokeWidth="3.500" fill="none" d="M37 39q7-7 14 0M65 39q7-7 14 0M49 49q4.500 5 9 0 4.500 5 9 0" />
   ),
 }
 
-// Kat Astrophe: a lucky cat gone bad, beckoning disaster from the top of a thundercloud.
+const raindrops = [22, 36, 50, 64, 78, 92, 29, 57, 85]
+
+// Kat Astrophe: a plump lucky-cat statue gone bad, beckoning disaster from the top of a raincloud.
 function Kat({ mood }: { mood: GhostMood }) {
+  const calm = mood === 'peaceful'
   return (
     <>
-      {mood !== 'peaceful' && (
-        <g fill="#ffd23f" stroke={ink} strokeWidth="3" strokeLinejoin="round">
-          <path className="bolt" d="m30 96 12-1-6 11 8-1-17 21 4-14-8 1Z" />
-          <path className="bolt" d="m57 98 12-1-6 11 8-1-17 21 4-14-8 1Z" />
-          <path className="bolt" d="m84 96 12-1-6 11 8-1-17 21 4-14-8 1Z" />
-        </g>
+      {!calm && (
+        <>
+          <g stroke="#6fb7e8" strokeWidth="3" strokeLinecap="round">
+            {raindrops.map((x, i) => (
+              <path key={x} className="rain" style={{ animationDelay: `${-0.37 * i}s` }} d={`M${x} 100l-2 7`} />
+            ))}
+          </g>
+          <g fill="#ffd23f" stroke={ink} strokeWidth="3" strokeLinejoin="round">
+            <path className="bolt" d="m36 96 12-1-6 11 8-1-17 21 4-14-8 1Z" />
+            <path className="bolt" d="m78 96 12-1-6 11 8-1-17 21 4-14-8 1Z" />
+          </g>
+        </>
       )}
-      {/* Tail, body, then the paw that calls the storm in. */}
-      <path {...line} fill="#4a3a63" d="M34 80Q12 78 15 58q1-9 8-8 6 2 3 9-2 8 10 9Z" />
-      <path {...line} fill="#f3eadc" d="M36 84q-6-22 10-34h26q14 12 8 34Z" />
+      {/* A round body, then the paw that calls the storm in. */}
+      <path {...line} fill="#f3eadc" d="M28 90Q14 58 36 50h44q22 8 8 40Z" />
       <g className="paw">
-        <path {...line} fill="#f3eadc" d="M78 68q12-8 11-27-8-6-7-15 2-9 11-9 11 1 11 11 0 8-4 13 1 24-17 38Z" />
-        <path {...line} strokeWidth="2.500" fill="none" d="M89 19v6M96 19v6" />
+        <path {...line} fill="#f3eadc" d="M80 66q9-6 8-22-7-5-7-14 1-11 13-11t13 11q0 9-5 14 3 26-16 38Z" />
+        <path {...line} strokeWidth="2.500" fill="none" d="M90 20v7M98 20v7" />
       </g>
-      <path {...line} fill="#f3eadc" d="m31 28-3-26 19 11q11-3 22 0L88 2l-3 26q5 14-3 22-9 9-24 9t-24-9q-8-8-3-22Z" />
-      <path fill="#c62f42" d="m33 20-1-11 9 6ZM83 20l1-11-9 6Z" />
-      {/* Smoke-dark markings around the eyes. */}
-      <path fill="#4a3a63" d="M32 27q12-5 24 11-3 8-13 7-14-2-11-18ZM84 27q-12-5-24 11 3 8 13 7 14-2 11-18Z" opacity={mood === 'peaceful' ? 0.25 : 1} />
-      <path fill="#c62f42" d="M54 42h8l-4 4Z" />
+      <path {...line} fill="#f3eadc" d="m26 26-1-21 19 9q14-3 28 0l19-9-1 21q7 15-3 25-10 9-29 9t-29-9q-10-10-3-25Z" />
+      <path fill="#c62f42" d="m30 19-1-9 10 5ZM86 19l1-9-10 5Z" />
+      <path fill="#c62f42" d="M54 43h8l-4 4Z" />
       {katFaces[mood]}
-      <path stroke={ink} strokeWidth="2" strokeLinecap="round" d="m30 45-13-3M30 49l-12 3M85 47l8 1" />
-      <path {...line} strokeWidth="3" fill="#c62f42" d="M39 58q19 8 38 0v7q-19 8-38 0Z" />
-      <ellipse {...line} strokeWidth="3" cx="58" cy="74" rx="8.500" ry="10" fill="#ffd23f" />
-      <path fill={ink} d="m60 66-7 9h4l-1 7 7-9h-4Z" />
-      {/* The thundercloud. */}
-      <path {...line} fill={mood === 'peaceful' ? '#b9c6d6' : '#39405f'} d="M20 102Q6 101 8 89q2-9 12-9 3-9 14-6 6 6 12 7 10-4 18 2 8-8 18-5 6-5 14 0 6 4 5 9 11 1 10 9-2 8-13 7-6 7-15 2-9 8-18 1-10 7-18 1-10 8-27-5Z" />
-      <path fill={mood === 'peaceful' ? '#dfe6ee' : '#5f698f'} d="M15 90q1-7 10-6 4-8 11-4-8 1-9 7-8-1-12 3ZM72 87q6-7 13-3-6 0-8 5Z" />
+      <path stroke={ink} strokeWidth="2" strokeLinecap="round" d="m28 44-11-3M28 49l-10 2M87 49l7 2" />
+      <path {...line} strokeWidth="3" fill="#c62f42" d="M36 57q22 9 44 0v7q-22 9-44 0Z" />
+      {/* The gold coin, held against its belly. */}
+      <ellipse {...line} strokeWidth="3" cx="57" cy="78" rx="11" ry="13" fill="#ffd23f" />
+      <path fill={ink} d="m60 67-9 12h5l-1 9 9-12h-5Z" />
+      <path {...line} strokeWidth="3.500" fill="#f3eadc" d="M27 72q4-9 13-3 8 5 7 10-3 6-11 3-10-3-9-10Z" />
+      <path {...line} fill={calm ? '#b9c6d6' : '#39405f'} d="M20 102Q6 101 8 90q2-7 12-6 6-5 14 0 8-4 14 1 8-3 16 0 8-5 16 0 8-4 15 1 8-3 12 2 4 2 3 5 5 2 4 5-2 8-13 6-6 6-15 2-9 7-18 1-10 7-18 1-10 7-30-5Z" />
+      <path fill={calm ? '#dfe6ee' : '#5f698f'} d="M15 92q1-6 10-4 5-3 11 0-8 0-9 5-8-1-12-1ZM72 91q6-5 13-1-6 0-8 3Z" />
     </>
   )
 }
