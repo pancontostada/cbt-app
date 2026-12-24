@@ -1,6 +1,6 @@
 import type { GhostId } from './encounters.js'
 import type { VillagerLog } from './logs.js'
-import type { RuneId } from './runes.js'
+import { isQuieted, type RuneId } from './runes.js'
 
 // What makes a good reframe. Each one is scored 0 (missing), 1 (partly) or 2 (clearly).
 export const criteria = [
@@ -32,11 +32,18 @@ export function score(
 ): Result {
   const hits = ghosts.filter((id) => log.ghosts.includes(id)).length
   const wrong = ghosts.length - hits
-  const strong = runes.filter((id) => log.strongRunes.includes(id)).length
+  // Each ghost wants its own rune. The portrait half-helps with any ghost, so it's never a mistake.
+  const quieted = log.ghosts.filter((id) => isQuieted(id, runes)).length
+  const softened = runes.includes('friend') && quieted < log.ghosts.length ? 0.5 : 0
+  const wasted = runes.filter(
+    (rune) => rune !== 'friend' && !log.ghosts.some((id) => isQuieted(id, [rune])),
+  ).length
   const total = criteria.reduce((sum, { id }) => sum + reframe[id], 0)
 
   const ghostPoints = Math.round((MAX.ghosts * Math.max(0, hits - wrong)) / log.ghosts.length)
-  const runePoints = runes.length ? Math.round((MAX.runes * strong) / runes.length) : 0
+  const runePoints = Math.round(
+    (MAX.runes * Math.max(0, quieted + softened - wasted / 2)) / log.ghosts.length,
+  )
   const reframePoints = Math.round((MAX.reframe * total) / (criteria.length * 2))
   const drop = ghostPoints + runePoints + reframePoints
   return { ghostPoints, runePoints, reframePoints, drop, after: log.rating - drop }

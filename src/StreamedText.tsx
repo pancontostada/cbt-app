@@ -1,25 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { prefersReducedMotion } from './motion'
+import { schedule } from './stream'
 
-const LETTER_MS = 48
-const PAUSE_MS = 300
+type Props = { text: string; delay?: number; onDone: () => void }
 
-// Works out when each letter appears, with a beat after punctuation.
-function schedule(text: string) {
-  let at = 0
-  const words = text.split(' ').map((word) => {
-    const letters = [...word].map((letter) => {
-      const delay = at
-      at += /[.,!?]/.test(letter) ? PAUSE_MS : LETTER_MS
-      return { letter, delay }
-    })
-    at += LETTER_MS
-    return letters
-  })
-  return { words, duration: at }
-}
-
-export function StreamedText({ text, onDone }: { text: string; onDone: () => void }) {
+export function StreamedText({ text, delay: start = 0, onDone }: Props) {
   const { words, duration } = useMemo(() => schedule(text), [text])
   const [finished, setFinished] = useState(prefersReducedMotion)
 
@@ -28,9 +13,9 @@ export function StreamedText({ text, onDone }: { text: string; onDone: () => voi
       onDone()
       return
     }
-    const timer = setTimeout(() => setFinished(true), duration)
+    const timer = setTimeout(() => setFinished(true), start + duration)
     return () => clearTimeout(timer)
-  }, [finished, duration, onDone])
+  }, [finished, start, duration, onDone])
 
   return (
     <span className={finished ? 'stream finished' : 'stream'} onClick={() => setFinished(true)}>
@@ -41,7 +26,7 @@ export function StreamedText({ text, onDone }: { text: string; onDone: () => voi
           <span key={w}>
             <span className="word">
               {letters.map(({ letter, delay }, l) => (
-                <span key={l} className="letter" style={{ animationDelay: `${delay}ms` }}>
+                <span key={l} className="letter" style={{ animationDelay: `${start + delay}ms` }}>
                   {letter}
                 </span>
               ))}

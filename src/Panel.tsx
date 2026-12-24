@@ -1,12 +1,22 @@
 import { useRef, type ReactNode } from 'react'
 
-// A button that opens a dialog over the game, so that looking something up never loses your place.
-export function Panel({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+type Props = { id: string; title: string; icon: ReactNode; count: number; children: ReactNode }
+
+// An icon that opens a dialog over the game, so that looking something up never loses your place.
+export function Panel({ id, title, icon, count, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   return (
     <>
-      <button type="button" className="tab" onClick={() => ref.current?.showModal()}>
-        {label}
+      <button
+        id={id}
+        type="button"
+        className="tab icon-tab"
+        aria-label={`${title}, ${count} so far`}
+        title={title}
+        onClick={() => ref.current?.showModal()}
+      >
+        {icon}
+        {count > 0 && <span className="count">{count}</span>}
       </button>
       <dialog
         ref={ref}

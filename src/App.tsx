@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { Backpack } from './Backpack'
 import { Gallery } from './Gallery'
+import { BackpackIcon, GhostIcon, HouseIcon } from './Icons'
 import { LogFlow } from './LogFlow'
 import { Panel } from './Panel'
 import { StoryFlow } from './StoryFlow'
@@ -27,7 +28,7 @@ function Home({ onReset, started }: { onReset: () => void; started: boolean }) {
         <Wanderer />
       </VillageScene>
       <p>Ghosts are whispering to the villagers. Learn to spot them, name them, and answer back.</p>
-      <nav className="flows">
+      <nav className="flows" aria-label="Demos">
         <a className="primary" href="#/story">
           The haunting of Wicksend
           <span>Start here. Meet the ghosts and free the village.</span>
@@ -61,13 +62,23 @@ export default function App() {
   return (
     <>
       <div className="bar">
-        <a className="tab" href="#/">
-          Home
+        <a className="tab icon-tab" href="#/" aria-label="Home" title="Home">
+          <HouseIcon />
         </a>
-        <Panel label="Ghosts" title="Ghost gallery">
+        <Panel
+          id="gallery-icon"
+          title="Ghost gallery"
+          icon={<GhostIcon />}
+          count={progress.ghosts.length}
+        >
           <Gallery met={progress.ghosts} />
         </Panel>
-        <Panel label="Backpack" title="Your backpack">
+        <Panel
+          id="backpack-icon"
+          title="Your backpack"
+          icon={<BackpackIcon />}
+          count={held.length}
+        >
           <Backpack held={held} />
         </Panel>
         <span className="total">{xp} XP</span>

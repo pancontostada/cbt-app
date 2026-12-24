@@ -58,6 +58,11 @@ export async function POST(request: Request): Promise<Response> {
     playersReframe: input.data.reframe,
   }
 
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error('Grader is not set up: ANTHROPIC_API_KEY is missing.')
+    return reply({ error: 'not-set-up' }, 503)
+  }
+
   try {
     const client = new Anthropic({ timeout: 25_000, maxRetries: 1 })
     const response = await client.beta.messages.parse({

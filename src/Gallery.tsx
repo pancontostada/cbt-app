@@ -1,4 +1,5 @@
 import { Ghost } from './Ghost'
+import { RuneObject } from './RuneObject'
 import { choiceById, type GhostId } from './encounters'
 import { runeAgainst, runeById } from './runes'
 
@@ -23,7 +24,7 @@ export function Gallery({ met }: { met: GhostId[] }) {
       <ul className="gallery">
         {drawn.map((id) => {
           const known = met.includes(id)
-          const { ghostName, name, definition } = choiceById(id)
+          const { ghostName, name, definition, hides } = choiceById(id)
           return (
             <li key={id} className={known ? 'known' : 'unknown'}>
               <Ghost id={id} />
@@ -32,7 +33,13 @@ export function Gallery({ met }: { met: GhostId[] }) {
                   <strong>{name}</strong>
                   <em>{ghostName}</em>
                   <span>{definition}</span>
-                  <span>Weak to: {runeById(runeAgainst[id]).name}</span>
+                  <span>
+                    <strong>Hides</strong> {hides}.
+                  </span>
+                  <span className="weak-to">
+                    <RuneObject id={runeAgainst[id]} />
+                    <span>Answered by the {runeById(runeAgainst[id]).name.replace(/^The /, '')}</span>
+                  </span>
                 </span>
               ) : (
                 <strong>Not met yet</strong>

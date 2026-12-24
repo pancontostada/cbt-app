@@ -1,5 +1,4 @@
 import type { GhostId, VillagerName } from './encounters.js'
-import type { RuneId } from './runes.js'
 
 export type VillagerLog = {
   id: string
@@ -11,8 +10,6 @@ export type VillagerLog = {
   rating: number
   ghosts: GhostId[]
   ghostNotes: Record<GhostId, string>
-  // The runes that suit this log best. Any rune can still help.
-  strongRunes: RuneId[]
   factsFor: string[]
   factsAgainst: string[]
   exampleReframe: string
@@ -37,7 +34,6 @@ export const logs: VillagerLog[] = [
       'all-or-nothing':
         '“Not good enough” sounds harsh, but Lena is guessing at a verdict and an ending more than sorting things into two extremes.',
     },
-    strongRunes: ['evidence', 'likelihood'],
     factsFor: ['The meeting moved with no explanation.', 'Lena did make a few mistakes this month.'],
     factsAgainst: ['Her manager moved two other meetings too.', "Lena's last review went well."],
     exampleReframe:
@@ -60,7 +56,6 @@ export const logs: VillagerLog[] = [
       'mind-reading': "Jonah isn't guessing at what anyone else thinks.",
       catastrophizing: "Jonah is judging the weekend that just ended, not predicting a disaster to come.",
     },
-    strongRunes: ['shades', 'friend'],
     factsFor: ["Half the fence still isn't painted.", 'Jonah planned to finish it.'],
     factsAgainst: ['The painted half looks good.', 'He spent Saturday helping his sister move.'],
     exampleReframe:
@@ -84,7 +79,6 @@ export const logs: VillagerLog[] = [
       'all-or-nothing':
         '“Completely alone” is an extreme, so this is a fair thing to notice. But the stronger pull here is the guess, and the future built on top of it.',
     },
-    strongRunes: ['evidence', 'friend'],
     factsFor: ["Her daughter didn't call.", 'It was an important day to Ruth.'],
     factsAgainst: ['Her daughter called last Sunday.', 'She started working nights this week.'],
     exampleReframe:

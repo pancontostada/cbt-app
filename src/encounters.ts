@@ -7,6 +7,7 @@ export type AnswerId =
 export type GhostId = Exclude<AnswerId, 'no-ghost'>
 
 export type VillagerName =
+  | 'Amon'
   | 'Mara'
   | 'Tomas'
   | 'Ines'
@@ -24,6 +25,8 @@ export type Choice = {
   ghostName?: string
   name: string
   definition: string
+  // What the ghost keeps out of sight. The matching rune puts it back.
+  hides?: string
 }
 
 export type Encounter = {
@@ -56,18 +59,21 @@ export const choices: Choice[] = [
     ghostName: 'The Black-and-White Cookie',
     name: 'All-or-Nothing',
     definition: 'Sees only two extremes, with nothing in between.',
+    hides: "everything in the middle",
   },
   {
     id: 'mind-reading',
     ghostName: 'Fortuna Mind Reader',
     name: 'Mind Reading',
     definition: 'Claims to know what someone else is thinking.',
+    hides: "the fact that it's only guessing",
   },
   {
     id: 'catastrophizing',
     ghostName: 'Kat Astrophe',
     name: 'Catastrophizing',
     definition: 'Predicts the worst and treats it as certain.',
+    hides: "every ending except the worst",
   },
   {
     id: 'no-ghost',

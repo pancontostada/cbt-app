@@ -1,4 +1,4 @@
-import { RuneStone } from './RuneStone'
+import { RuneObject } from './RuneObject'
 import { runeById, type RuneId } from './runes'
 
 export function Backpack({ held }: { held: RuneId[] }) {
@@ -6,14 +6,15 @@ export function Backpack({ held }: { held: RuneId[] }) {
   return (
     <ul className="backpack">
       {held.map((id) => {
-        const { name, skill, question } = runeById(id)
+        const { name, skill, question, shows } = runeById(id)
         return (
           <li key={id}>
-            <RuneStone id={id} />
+            <RuneObject id={id} />
             <span>
               <strong>{name}</strong>
               <em>{skill}</em>
               <span>{question}</span>
+              <span>{shows}</span>
             </span>
           </li>
         )

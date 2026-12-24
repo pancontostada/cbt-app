@@ -18,6 +18,13 @@ type Look = {
 }
 
 const looks: Record<VillagerName, Look> = {
+  // The lamplighter, with his pole and his patched coat.
+  Amon: {
+    wax: '#e9d3b0', drip: '#fff3dc', width: 72, height: 110,
+    face: <path {...line} fill="#b5532f" d="M-37-19q37-15 74 0l9 8q-46-12-92 0Z" />,
+    outfit: <><path {...line} fill="#3d6b52" d="M-37-10 0 6l37-16 3 45h-80Z" /><path {...line} strokeWidth="3" d="M0 6v28" /><path {...line} strokeWidth="2.500" fill="#e2a94a" d="M12 14h14v12H12Z" /><path {...line} fill="#d8743c" d="M-30-12q30 15 60 0l1 8q-31 16-62 0Z" /></>,
+    prop: <><path {...line} strokeWidth="5" stroke="#77492f" fill="none" d="M0 46v-112q0-10 13-9" /><path {...line} strokeWidth="2.500" fill="#ffdf7a" d="M7-74h13l3 17H4Z" /></>,
+  },
   Mara: {
     wax: '#e88fa2', drip: '#f7bcc6', width: 66, height: 112,
     outfit: <path {...line} fill="#2f9c95" d="M-36-13q36 13 72 0v13q-15 6-28 7l3 24H-6L-8 7q-15 0-28-7Z" />,
@@ -79,7 +86,20 @@ const looks: Record<VillagerName, Look> = {
   },
 }
 
-export type Mood = 'haunted' | 'calm'
+// Distressed, then hopeful once the ghost has a name, then calm when it's gone.
+export type Mood = 'haunted' | 'hopeful' | 'calm'
+
+const brows: Record<Mood, string> = {
+  haunted: 'M-24-12q7-2 12-8M24-12q-7-2-12-8',
+  hopeful: 'M-21-15q6-5 12-2M21-15q-6-5-12-2',
+  calm: 'M-20-14q6-4 11-1M20-14q-6-4-11-1',
+}
+
+const mouths: Record<Mood, ReactNode> = {
+  haunted: <path {...line} strokeWidth="3" fill="none" d="M-10 16q3-7 7-3 3 3 6 0 4-4 7 3" />,
+  hopeful: <ellipse {...line} strokeWidth="3" cy="13" rx="4" ry="3.500" fill="#7a2f3a" />,
+  calm: <path {...line} strokeWidth="3" fill="#7a2f3a" d="M-8 10q8 3 16 0-2 9-8 9t-8-9Z" />,
+}
 
 export function Villager({ name, mood }: { name: VillagerName; mood: Mood }) {
   const { wax, drip, width, height, face, outfit, prop } = looks[name]
@@ -91,7 +111,7 @@ export function Villager({ name, mood }: { name: VillagerName; mood: Mood }) {
   const chestY = faceY + 29
   const handX = right + 17
   const handY = chestY + 10
-  const calm = mood === 'calm'
+  const eye = { haunted: 8, hopeful: 7, calm: 6 }[mood]
 
   return (
     <svg className={`villager villager-${mood}`} viewBox="0 0 180 204" aria-hidden="true">
@@ -109,12 +129,19 @@ export function Villager({ name, mood }: { name: VillagerName; mood: Mood }) {
         <g transform={`translate(90 ${chestY})`}>{outfit}</g>
         <g transform={`translate(90 ${faceY})`}>
           <g className="eyes">
-            <ellipse cx="-14" cy="-2" rx="4.500" ry={calm ? 6 : 7} fill={ink} />
-            <ellipse cx="14" cy="-2" rx="4.500" ry={calm ? 6 : 7} fill={ink} />
+            <ellipse cx="-14" cy="-2" rx="4.500" ry={eye} fill={ink} />
+            <ellipse cx="14" cy="-2" rx="4.500" ry={eye} fill={ink} />
             <circle cx="-12.500" cy="-5" r="1.700" fill="#fff" />
             <circle cx="15.500" cy="-5" r="1.700" fill="#fff" />
           </g>
-          <path {...line} strokeWidth="3" fill="none" d={calm ? 'M-20-14q6-4 11-1M20-14q-6-4-11-1M-6 11q6 6 12 0' : 'M-21-11l11-5M21-11l-11-5M-6 14q6-6 12 0'} />
+          {mouths[mood]}
+          <path {...line} strokeWidth="3" fill="none" d={brows[mood]} />
+          {mood === 'haunted' && (
+            <g className="tears" fill="#8fd3ee" stroke={ink} strokeWidth="1.500">
+              <path d="M-18 6q5 7 0 10-5-3 0-10Z" />
+              <path d="M18 6q5 7 0 10-5-3 0-10Z" />
+            </g>
+          )}
           {face}
         </g>
         <g transform={`translate(${handX} ${handY})`}>
