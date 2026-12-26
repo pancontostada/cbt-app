@@ -24,14 +24,13 @@ export function Gallery({ met }: { met: GhostId[] }) {
       <ul className="gallery">
         {drawn.map((id) => {
           const known = met.includes(id)
-          const { ghostName, name, definition, hides } = choiceById(id)
+          const { ghostName, definition, hides } = choiceById(id)
           return (
             <li key={id} className={known ? 'known' : 'unknown'}>
               <Ghost id={id} />
               {known ? (
                 <span>
-                  <strong>{name}</strong>
-                  <em>{ghostName}</em>
+                  <strong>{ghostName}</strong>
                   <span>{definition}</span>
                   <span>
                     <strong>Hides</strong> {hides}.

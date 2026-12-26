@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { EventScene } from './EventScene'
 import { Ghost } from './Ghost'
 import { GhostExit, type LeavingGhost } from './GhostExit'
 import { RuneObject } from './RuneObject'
@@ -6,21 +7,21 @@ import { RuneOverlay } from './RuneOverlay'
 import { StreamedText } from './StreamedText'
 import { VillageScene } from './VillageScene'
 import { Villager } from './Villager'
-import { choiceById, type GhostId } from './encounters'
+import { choiceById, ghostInSentence, type GhostId } from './encounters'
 import { flyInto } from './flyInto'
 import { prefersReducedMotion } from './motion'
 import type { Game } from './progress'
 import { runeAgainst, runeById, runeReplies } from './runes'
 
-export type Lesson = { ghost: GhostId; situation: string; whisper: string; answer: string }
+export type Lesson = { ghost: GhostId; title: string; situation: string; whisper: string; answer: string }
 
-type Step = 'haunted' | 'named' | 'found' | 'armed' | 'freed'
+type Step = 'event' | 'haunted' | 'named' | 'found' | 'armed' | 'freed'
 
 const noop = () => {}
 
-// One ghost, start to finish: hear it, name it, find its rune, use the rune.
+// One ghost, start to finish: see what happened, hear the ghost, name it, find its rune, use the rune.
 export function LessonScreen({
-  lesson: { ghost, situation, whisper, answer },
+  lesson: { ghost, title: eventTitle, situation, whisper, answer },
   last,
   game,
   onDone,
@@ -30,11 +31,11 @@ export function LessonScreen({
   game: Game
   onDone: () => void
 }) {
-  const [step, setStep] = useState<Step>('haunted')
+  const [step, setStep] = useState<Step>('event')
   const [leaving, setLeaving] = useState<LeavingGhost[]>([])
   const sceneRef = useRef<HTMLDivElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
-  const { ghostName, name, definition, hides } = choiceById(ghost)
+  const { ghostName, definition, hides } = choiceById(ghost)
   const rune = runeById(runeAgainst[ghost])
 
   useEffect(() => {
@@ -60,6 +61,7 @@ export function LessonScreen({
   }
 
   const title = {
+    event: eventTitle,
     haunted: 'Something is whispering',
     named: ghostName,
     found: ghostName,
@@ -71,21 +73,33 @@ export function LessonScreen({
   return (
     <main className="story">
       <h1>{title}</h1>
-      <div ref={sceneRef} className={leaving.length ? 'ghost-away' : undefined}>
-        <VillageScene haunted={!freed}>
-          <Villager
-            name="Amon"
-            mood={step === 'haunted' ? 'haunted' : freed && last ? 'calm' : 'hopeful'}
-          />
-          {!freed && <Ghost id={ghost} />}
-        </VillageScene>
-      </div>
+      {step === 'event' ? (
+        <EventScene ghost={ghost} />
+      ) : (
+        <div ref={sceneRef} className={leaving.length ? 'ghost-away' : undefined}>
+          <VillageScene haunted={!freed}>
+            <Villager
+              name="Amon"
+              mood={step === 'haunted' ? 'haunted' : freed && last ? 'calm' : 'hopeful'}
+            />
+            {!freed && <Ghost id={ghost} />}
+          </VillageScene>
+        </div>
+      )}
 
-      {step === 'haunted' && (
+      {step === 'event' && (
         <>
           <p className="narration">
             <StreamedText text={situation} onDone={noop} />
           </p>
+          <button ref={nextRef} type="button" className="primary" onClick={() => setStep('haunted')}>
+            Next
+          </button>
+        </>
+      )}
+
+      {step === 'haunted' && (
+        <>
           <div className="card">
             <p className="whisper">“{whisper}”</p>
           </div>
@@ -98,7 +112,6 @@ export function LessonScreen({
       {(step === 'named' || step === 'found') && (
         <>
           <div className="card">
-            <strong>{name}</strong>
             <p>{definition}</p>
             <p>
               <strong>It hides</strong> {hides}.
@@ -115,8 +128,8 @@ export function LessonScreen({
           <div className="card with-rune">
             <RuneObject id={rune.id} />
             <div>
-              <strong>{rune.name}</strong>
-              <p>{rune.instruction}</p>
+              <strong>{rune.instruction}</strong>
+              <p className="small">“{rune.example}”</p>
             </div>
           </div>
           <button
@@ -126,7 +139,7 @@ export function LessonScreen({
             disabled={leaving.length > 0}
             onClick={applyRune}
           >
-            Use it on {ghostName}
+            Use it on {ghostInSentence(ghost)}
           </button>
         </>
       )}

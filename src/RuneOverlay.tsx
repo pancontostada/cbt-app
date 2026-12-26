@@ -3,15 +3,14 @@ import { RuneObject } from './RuneObject'
 import { StreamedText } from './StreamedText'
 import { flyInto } from './flyInto'
 import { runeById, type RuneId } from './runes'
-import { streamDuration } from './stream'
 
 const noop = () => {}
 
-// A new rune gets the whole screen, and its explanation arrives letter by letter.
+// A new rune gets the whole screen, and its story arrives letter by letter.
 export function RuneOverlay({ id, onTake }: { id: RuneId; onTake: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
-  const { name, instruction, example } = runeById(id)
+  const { name, origin, instruction } = runeById(id)
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal()
@@ -32,19 +31,17 @@ export function RuneOverlay({ id, onTake }: { id: RuneId; onTake: () => void }) 
         take()
       }}
     >
-      <p className="found">{id === 'friend' ? 'A rune you already carry' : 'You found a rune'}</p>
+      <p className="found">A rune from your travels</p>
       <div ref={artRef} className="rune-glow">
         <RuneObject id={id} />
       </div>
       <h2 id="rune-name">{name}</h2>
-      <p className="instruction">
-        <StreamedText text={instruction} delay={900} onDone={noop} />
+      <p>
+        <StreamedText text={origin} delay={900} onDone={noop} />
       </p>
-      <p className="example">
-        <StreamedText text={`“${example}”`} delay={1300 + streamDuration(instruction)} onDone={noop} />
-      </p>
+      <p className="instruction">{instruction}</p>
       <button type="button" className="primary" onClick={take}>
-        {id === 'friend' ? 'Keep it close' : 'Put it in your backpack'}
+        Keep it in your backpack
       </button>
     </dialog>
   )

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from './motion'
 const ink = '#1d1a2b'
 const line = { stroke: ink, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
-// Smug while it haunts, spooked for a moment when the right rune lands, then peaceful.
+// Smug while it haunts, spooked for a moment when the right rune lands, then fast asleep.
 export type GhostMood = 'smug' | 'spooked' | 'peaceful'
 
 type Faces = Record<GhostMood, ReactNode>
@@ -31,7 +31,7 @@ const fortunaFaces: Faces = {
     </>
   ),
   peaceful: (
-    <path {...line} strokeWidth="3.500" fill="none" d="M39 48q7 7 14 0M67 48q7 7 14 0M53 60q7 5 14 0" />
+    <path {...line} strokeWidth="3.500" fill="none" d="M39 49q7 5 14 0M67 49q7 5 14 0M57 62h6" />
   ),
 }
 
@@ -87,26 +87,29 @@ const cookieFaces: Faces = {
   ),
   peaceful: (
     <>
-      <path {...line} fill="none" d="M34 50q8 8 16 0" />
-      <path stroke="#fff6e2" strokeWidth="4" strokeLinecap="round" fill="none" d="M70 50q8 8 16 0" />
+      <path {...line} fill="none" d="M34 51q8 5 16 0" />
+      <path stroke="#fff6e2" strokeWidth="4" strokeLinecap="round" fill="none" d="M70 51q8 5 16 0" />
     </>
   ),
 }
 
-// The Cookie's mouth is a radio wave: mostly a steady hum, with a burst of static now and then.
+// The Cookie's mouth does the worm: a hump rolls along it from one end to the other, twice, then it rests.
 const FRAMES = 60
-const BURST_FROM = 36
+const HUMP = 30
 
-function wave(frame: number, from: number, to: number) {
-  const burst = frame < BURST_FROM ? 0 : Math.sin((Math.PI * (frame - BURST_FROM)) / (FRAMES - BURST_FROM))
-  const time = burst * 9
+function worm(frame: number, from: number, to: number) {
+  const time = frame / FRAMES
+  // Each hump starts beyond the left end and leaves past the right end.
+  const humps = [time / 0.5, (time - 0.25) / 0.5].map((trip) => 35 - HUMP + trip * (50 + HUMP * 2))
   let d = ''
   for (let x = from; x <= to; x++) {
-    const hum = Math.sin((x - 36) * 0.42) * 2.5
-    // The wave bunches up and spreads out along its length, as FM does.
-    const static_ = Math.sin((x - 36) * 0.85 + 2.4 * Math.sin((x - 36) * 0.16 + time) + time * 2) * 9
-    const edge = Math.min(1, (x - 34) / 6, (86 - x) / 6)
-    d += `${d ? 'L' : 'M'}${x} ${(72 + (hum * (1 - burst) + static_ * burst) * edge).toFixed(1)}`
+    let y = 74 + Math.sin(((x - 35) / 50) * Math.PI) * 2
+    for (const middle of humps) {
+      const u = (x - middle) / HUMP
+      // Up in the middle and a dip on both sides, fading smoothly to flat.
+      if (Math.abs(u) < 1) y -= 10 * Math.cos(u * Math.PI * 1.5) * Math.cos((u * Math.PI) / 2) ** 2
+    }
+    d += `${d ? 'L' : 'M'}${x} ${y.toFixed(1)}`
   }
   return d
 }
@@ -117,15 +120,15 @@ const halves = [
   { color: '#fff6e2', from: 60, to: 85 },
 ].map(({ color, from, to }) => ({
   color,
-  still: wave(0, from, to),
-  frames: Array.from({ length: FRAMES + 1 }, (_, frame) => wave(frame, from, to)).join(';'),
+  still: worm(0, from, to),
+  frames: Array.from({ length: FRAMES + 1 }, (_, frame) => worm(frame, from, to)).join(';'),
 }))
 
-function RadioMouth() {
+function WormMouth() {
   return halves.map(({ color, still, frames }) => (
     <path key={color} stroke={color} strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" fill="none" d={still}>
       {!prefersReducedMotion() && (
-        <animate attributeName="d" values={frames} dur="4s" repeatCount="indefinite" />
+        <animate attributeName="d" values={frames} dur="3.6s" repeatCount="indefinite" />
       )}
     </path>
   ))
@@ -136,7 +139,7 @@ function Cookie({ mood }: { mood: GhostMood }) {
   const mouth = {
     smug: null,
     spooked: ['M42 80q5-13 18-12', 'M60 68q13-1 18 12'],
-    peaceful: ['M46 69q6 6 14 6', 'M60 75q8 0 14-6'],
+    peaceful: ['M55 73h5', 'M60 73h5'],
   }[mood]
   return (
     <>
@@ -150,7 +153,7 @@ function Cookie({ mood }: { mood: GhostMood }) {
           <path stroke="#fff6e2" strokeWidth="4" strokeLinecap="round" fill="none" d={mouth[1]} />
         </>
       ) : (
-        <RadioMouth />
+        <WormMouth />
       )}
     </>
   )
@@ -175,13 +178,13 @@ const katFaces: Faces = {
     </>
   ),
   peaceful: (
-    <path {...line} strokeWidth="3.500" fill="none" d="M37 39q7-7 14 0M65 39q7-7 14 0M49 49q4.500 5 9 0 4.500 5 9 0" />
+    <path {...line} strokeWidth="3.500" fill="none" d="M37 36q7 5 14 0M65 36q7 5 14 0M55 50h6" />
   ),
 }
 
 const raindrops = [22, 36, 50, 64, 78, 92, 29, 57, 85]
 
-// Kat Astrophe: a plump lucky-cat statue gone bad, beckoning disaster from the top of a raincloud.
+// Catastrophizing Catahualpa: a plump lucky-cat statue gone bad, beckoning disaster from the top of a raincloud.
 function Kat({ mood }: { mood: GhostMood }) {
   const calm = mood === 'peaceful'
   return (
@@ -249,6 +252,12 @@ export function Ghost({ id, mood = 'smug' }: { id: AnswerId; mood?: GhostMood })
       <g className="ghost-hit">
         <Art mood={mood} />
       </g>
+      {mood === 'peaceful' && (
+        <g className="snore" stroke="#cfe6ea" strokeWidth="3.500" strokeLinejoin="round" strokeLinecap="round" fill="none">
+          <path d="M100 18h8l-8 9h8" />
+          <path d="M108 4h10l-10 11h10" />
+        </g>
+      )}
     </svg>
   )
 }

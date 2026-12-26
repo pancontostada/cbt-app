@@ -7,6 +7,7 @@ export type AnswerId =
 export type GhostId = Exclude<AnswerId, 'no-ghost'>
 
 export type VillagerName =
+  | 'Mayor'
   | 'Amon'
   | 'Mara'
   | 'Tomas'
@@ -21,7 +22,7 @@ export type VillagerName =
 
 export type Choice = {
   id: AnswerId
-  // The ghost's own name. The distortion it stands for is `name`.
+  // The ghost's full name, which always includes the distortion it stands for.
   ghostName?: string
   name: string
   definition: string
@@ -56,21 +57,21 @@ export function ghostsBehind(encounter: Encounter): GhostId[] {
 export const choices: Choice[] = [
   {
     id: 'all-or-nothing',
-    ghostName: 'The Black-and-White Cookie',
-    name: 'All-or-Nothing',
+    ghostName: 'The Cookie of Black-and-White Thinking',
+    name: 'Black-and-White Thinking',
     definition: 'Sees only two extremes, with nothing in between.',
     hides: "everything in the middle",
   },
   {
     id: 'mind-reading',
-    ghostName: 'Fortuna Mind Reader',
+    ghostName: 'Mind-Reading Fortuna',
     name: 'Mind Reading',
     definition: 'Claims to know what someone else is thinking.',
     hides: "the fact that it's only guessing",
   },
   {
     id: 'catastrophizing',
-    ghostName: 'Kat Astrophe',
+    ghostName: 'Catastrophizing Catahualpa',
     name: 'Catastrophizing',
     definition: 'Predicts the worst and treats it as certain.',
     hides: "every ending except the worst",
@@ -84,6 +85,11 @@ export const choices: Choice[] = [
 
 export function choiceById(id: AnswerId): Choice {
   return choices.find((choice) => choice.id === id)!
+}
+
+// The name as it reads in the middle of a sentence.
+export function ghostInSentence(id: AnswerId) {
+  return choiceById(id).ghostName?.replace(/^The /, 'the ')
 }
 
 export const encounters: Encounter[] = [
@@ -221,7 +227,7 @@ export const encounters: Encounter[] = [
       'all-or-nothing':
         'One stumble turned the interview into “a total failure”, with nothing in between. There is a second ghost here too: “I\'ll never get hired” is catastrophizing. Ghosts often travel together.',
       catastrophizing:
-        '“I\'ll never get hired” predicts the worst, so you caught a real ghost. The other one is All-or-Nothing: one stumble became “a total failure”, and the prediction grew out of that. Ghosts often travel together.',
+        '“I\'ll never get hired” predicts the worst, so you caught a real ghost. The other one is black-and-white thinking: one stumble became “a total failure”, and the prediction grew out of that. Ghosts often travel together.',
       'mind-reading':
         "Kofi might wonder what the interviewer thought, but he doesn't say so. Look at how he grades the interview.",
       'no-ghost': 'He did stumble once. Does “total failure” fit an interview that mostly went smoothly?',

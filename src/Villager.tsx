@@ -15,9 +15,38 @@ type Look = {
   outfit?: ReactNode
   // Drawn around the raised hand, at 0,0.
   prop?: ReactNode
+  // Something standing next to them, and how far they step aside to make room.
+  beside?: ReactNode
+  shift?: number
+}
+
+// Otto's little car, parked nose first with a learner's plate.
+function Car() {
+  return (
+    <>
+      <ellipse cx="136" cy="195" rx="46" ry="6" fill="#0b1b1d" opacity=".35" />
+      <path {...line} fill="#2b2433" d="M98 172h16v20H98ZM158 172h16v20h-16Z" />
+      <path {...line} fill="#d8434e" d="m106 138 9-30q3-8 11-8h20q8 0 11 8l9 30Z" />
+      <path {...line} strokeWidth="3" fill="#bfe6ea" d="m113 137 7-23q2-5 7-5h18q5 0 7 5l7 23Z" />
+      <path stroke="#fff" strokeWidth="3" strokeLinecap="round" d="m124 131 7-15M132 131l4-8" />
+      <path {...line} fill="#d8434e" d="M100 136h72q8 1 8 10v28q0 5-5 5H97q-5 0-5-5v-28q0-9 8-10Z" />
+      <circle {...line} strokeWidth="3" cx="105" cy="151" r="7.500" fill="#fff0b8" />
+      <circle {...line} strokeWidth="3" cx="167" cy="151" r="7.500" fill="#fff0b8" />
+      <path {...line} strokeWidth="3" d="M121 148h30M121 155h30" />
+      <path {...line} strokeWidth="3" fill="#c9ced6" d="M90 168h92v9H90Z" />
+      <path {...line} strokeWidth="2.500" fill="#fff" d="M127 161h18v16h-18Z" />
+      <path stroke="#d8434e" strokeWidth="3" fill="none" d="M133 164.500v9h7" />
+    </>
+  )
 }
 
 const looks: Record<VillagerName, Look> = {
+  // The mayor of Wicksend, in her tall hat and chain of office.
+  Mayor: {
+    wax: '#c9b8d8', drip: '#e8dcf0', width: 80, height: 122,
+    face: <><path {...line} fill="#3b2a4d" d="M-29-22v-26q29-9 58 0v26Z" /><path stroke="#e6b84f" strokeWidth="6" d="M-28-27q28-6 56 0" /><path {...line} fill="#3b2a4d" d="M-48-20q48-13 96 0 2 6-4 7-44-11-88 0-6-1-4-7Z" /></>,
+    outfit: <><path {...line} fill="#5b3a78" d="M-42-7 0 9l42-16 4 42h-92Z" /><path {...line} strokeWidth="7" fill="none" d="M-28-8Q0 34 28-8" /><path stroke="#f3cf74" strokeWidth="4" strokeDasharray="5 3" fill="none" d="M-28-8Q0 34 28-8" /><circle {...line} strokeWidth="3" cy="19" r="7" fill="#f3cf74" /></>,
+  },
   // The lamplighter, with his pole and his patched coat.
   Amon: {
     wax: '#e9d3b0', drip: '#fff3dc', width: 72, height: 110,
@@ -39,14 +68,15 @@ const looks: Record<VillagerName, Look> = {
   Ines: {
     wax: '#76c3b2', drip: '#b4e5d8', width: 58, height: 132,
     face: <><path {...line} fill="#e85d4a" d="M-31-28q31-9 62 0v10q-31-9-62 0Z" /><path {...line} fill="#e85d4a" d="m24-26 17-8-2 11 7 7-19-1Z" /></>,
-    outfit: <path {...line} fill="#4467a3" d="M-20-15h9v11h22v-11h9v45h-40ZM-7 5H7v10H-7Z" />,
+    outfit: <path {...line} fill="#4467a3" d="M-20-4h9v11h22V-4h9v44h-40ZM-7 15H7v10H-7Z" />,
     prop: <path {...line} fill="#c9ced6" d="M-5 8v-22q-11-7-5-19l8 8 7-3 1-10q12 8 0 22v24Z" />,
   },
   Otto: {
     wax: '#ee9a54', drip: '#ffcb94', width: 84, height: 84,
     face: <><path {...line} d="M-42-25h84" /><g {...line} fill="#d5f3f2"><circle cx="-13" cy="-25" r="11" /><circle cx="13" cy="-25" r="11" /></g></>,
     outfit: <path {...line} fill="#7d4b35" d="M-43-8 0 4l43-12 1 35H4V4h-8v23h-40Z" />,
-    prop: <><circle {...line} strokeWidth="9" cy="-8" r="15" fill="none" /><circle cy="-8" r="15" fill="none" stroke="#d8434e" strokeWidth="4" /><path {...line} d="M-14-8h28M0-8V7" /></>,
+    shift: -32,
+    beside: <Car />,
   },
   Priya: {
     wax: '#c176ad', drip: '#e7addb', width: 70, height: 120,
@@ -101,8 +131,8 @@ const mouths: Record<Mood, ReactNode> = {
   calm: <path {...line} strokeWidth="3" fill="#7a2f3a" d="M-8 10q8 3 16 0-2 9-8 9t-8-9Z" />,
 }
 
-export function Villager({ name, mood }: { name: VillagerName; mood: Mood }) {
-  const { wax, drip, width, height, face, outfit, prop } = looks[name]
+export function Villager({ name, mood, yawning }: { name: VillagerName; mood: Mood; yawning?: boolean }) {
+  const { wax, drip, width, height, face, outfit, prop, beside, shift = 0 } = looks[name]
   const ground = 190
   const top = ground - height
   const left = 90 - width / 2
@@ -114,39 +144,48 @@ export function Villager({ name, mood }: { name: VillagerName; mood: Mood }) {
   const eye = { haunted: 8, hopeful: 7, calm: 6 }[mood]
 
   return (
-    <svg className={`villager villager-${mood}`} viewBox="0 0 180 204" aria-hidden="true">
-      <ellipse cx="90" cy="195" rx={width / 2 + 16} ry="7" fill="#0b1b1d" opacity=".35" />
-      <g className="villager-body">
-        <g className="flame" style={{ transformOrigin: `90px ${top - 2}px` }}>
-          <path className="flame-outer" d={`M90 ${top - 43}q20 21 13 34-4 8-13 8t-13-8q-5-12 13-34Z`} />
-          <path className="flame-inner" d={`M90 ${top - 23}q9 10 5 16-5 5-10 0-4-6 5-16Z`} />
-        </g>
-        <path {...line} d={`M90 ${top - 4}v10`} />
-        <path {...line} strokeWidth="13" fill="none" d={`M${left + 5} ${chestY + 2}q-15 8-9 25M${right - 5} ${chestY + 2}q9 14 17 8`} />
-        <path stroke={wax} strokeWidth="7" strokeLinecap="round" fill="none" d={`M${left + 5} ${chestY + 2}q-15 8-9 25M${right - 5} ${chestY + 2}q9 14 17 8`} />
-        <path {...line} fill={wax} d={`M${left - 4} ${ground}q-3-9 3-18l1-${height - 38}q0-20 20-20h${width - 40}q20 0 20 20l1 ${height - 38}q6 9 3 18Z`} />
-        <path fill={drip} d={`M${left + 3} ${top + 22}q0-18 17-18h${width - 40}q17 0 17 18-3 7-7 0-3-6-8-3l-2 9q-4 5-7-1-3-11-10-8H${left + 25}l-2 13q-5 6-9 0l-1-9q-6-7-10-1Z`} />
-        <g transform={`translate(90 ${chestY})`}>{outfit}</g>
-        <g transform={`translate(90 ${faceY})`}>
-          <g className="eyes">
-            <ellipse cx="-14" cy="-2" rx="4.500" ry={eye} fill={ink} />
-            <ellipse cx="14" cy="-2" rx="4.500" ry={eye} fill={ink} />
-            <circle cx="-12.500" cy="-5" r="1.700" fill="#fff" />
-            <circle cx="15.500" cy="-5" r="1.700" fill="#fff" />
+    <svg className={`villager villager-${mood}${yawning ? ' villager-yawning' : ''}`} viewBox="0 0 180 204" aria-hidden="true">
+      {beside}
+      <g transform={`translate(${shift} 0)`}>
+        <ellipse cx="90" cy="195" rx={width / 2 + 16} ry="7" fill="#0b1b1d" opacity=".35" />
+        <g className="villager-body">
+          <g className="flame" style={{ transformOrigin: `90px ${top - 2}px` }}>
+            <path className="flame-outer" d={`M90 ${top - 43}q20 21 13 34-4 8-13 8t-13-8q-5-12 13-34Z`} />
+            <path className="flame-inner" d={`M90 ${top - 23}q9 10 5 16-5 5-10 0-4-6 5-16Z`} />
           </g>
-          {mouths[mood]}
-          <path {...line} strokeWidth="3" fill="none" d={brows[mood]} />
-          {mood === 'haunted' && (
-            <g className="tears" fill="#8fd3ee" stroke={ink} strokeWidth="1.500">
-              <path d="M-18 6q5 7 0 10-5-3 0-10Z" />
-              <path d="M18 6q5 7 0 10-5-3 0-10Z" />
+          <path {...line} d={`M90 ${top - 4}v10`} />
+          <path {...line} strokeWidth="13" fill="none" d={`M${left + 5} ${chestY + 2}q-15 8-9 25M${right - 5} ${chestY + 2}q9 14 17 8`} />
+          <path stroke={wax} strokeWidth="7" strokeLinecap="round" fill="none" d={`M${left + 5} ${chestY + 2}q-15 8-9 25M${right - 5} ${chestY + 2}q9 14 17 8`} />
+          <path {...line} fill={wax} d={`M${left - 4} ${ground}q-3-9 3-18l1-${height - 38}q0-20 20-20h${width - 40}q20 0 20 20l1 ${height - 38}q6 9 3 18Z`} />
+          <path fill={drip} d={`M${left + 3} ${top + 22}q0-18 17-18h${width - 40}q17 0 17 18-3 7-7 0-3-6-8-3l-2 9q-4 5-7-1-3-11-10-8H${left + 25}l-2 13q-5 6-9 0l-1-9q-6-7-10-1Z`} />
+          <g transform={`translate(90 ${chestY})`}>{outfit}</g>
+          <g transform={`translate(90 ${faceY})`}>
+            <g className="eyes">
+              <ellipse cx="-14" cy="-2" rx="4.500" ry={eye} fill={ink} />
+              <ellipse cx="14" cy="-2" rx="4.500" ry={eye} fill={ink} />
+              <circle cx="-12.500" cy="-5" r="1.700" fill="#fff" />
+              <circle cx="15.500" cy="-5" r="1.700" fill="#fff" />
             </g>
-          )}
-          {face}
-        </g>
-        <g transform={`translate(${handX} ${handY})`}>
-          {prop}
-          <circle {...line} strokeWidth="3" r="6" fill={wax} />
+            {mouths[mood]}
+            {yawning && (
+              <g className="yawn">
+                <ellipse {...line} strokeWidth="3" cy="15" rx="9" ry="12" fill="#7a2f3a" />
+                <path fill="#ee8f8f" d="M-6 21q6-5 12 0-2 5-6 5t-6-5Z" />
+              </g>
+            )}
+            <path {...line} strokeWidth="3" fill="none" d={brows[mood]} />
+            {mood === 'haunted' && (
+              <g className="tears" fill="#8fd3ee" stroke={ink} strokeWidth="1.500">
+                <path d="M-18 6q5 7 0 10-5-3 0-10Z" />
+                <path d="M18 6q5 7 0 10-5-3 0-10Z" />
+              </g>
+            )}
+            {face}
+          </g>
+          <g transform={`translate(${handX} ${handY})`}>
+            {prop}
+            <circle {...line} strokeWidth="3" r="6" fill={wax} />
+          </g>
         </g>
       </g>
     </svg>

@@ -15,7 +15,3 @@ export function schedule(text: string) {
   })
   return { words, duration: at }
 }
-
-export function streamDuration(text: string) {
-  return schedule(text).duration
-}

@@ -5,7 +5,7 @@ const ink = '#1d1a2b'
 const line = { stroke: ink, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
 
 // A brass balance, tipping toward the heavier facts.
-function Balance() {
+function Measure() {
   return (
     <>
       <path {...line} fill="#a8752c" d="M34 104h52l6 11H28Z" />
@@ -23,22 +23,20 @@ function Balance() {
   )
 }
 
-// A framed painting of a friend, looking right back at you.
-function Portrait() {
+// A bronze wristband. Its medallion is engraved with an old friend, in a straw hat like yours.
+function Band() {
+  const cut = { stroke: '#6e4215', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round', fill: 'none' } as const
   return (
     <>
-      <path {...line} strokeWidth="3" fill="none" d="m42 18 18-13 18 13" />
-      <path {...line} fill="#d39a3a" d="M16 18h88v96H16Z" />
-      <path stroke="#f7d98b" strokeWidth="3" fill="none" d="M22 24h76v84H22Z" />
-      <path {...line} strokeWidth="3" fill="#7cc0b4" d="M29 31h62v70H29Z" />
-      <circle cx="75" cy="45" r="8" fill="#ffe9ae" />
-      <path fill="#4f9a86" d="M31 82q16-16 30-6 14-12 28-2v25H31Z" />
-      <path {...line} strokeWidth="3" fill="#d85f4c" d="M37 99.500q1-17 23-17t23 17Z" />
-      <path {...line} strokeWidth="3" fill="#f6c69c" d="M45 58q0-16 15-16t15 16v8q0 17-15 17T45 66Z" />
-      <path {...line} strokeWidth="3" fill="#7a4630" d="M43 63q-3-25 17-25t17 25q-7-4-9-12-8 6-18 4-1 6-7 8Z" />
-      <path {...line} strokeWidth="2.500" fill="none" d="M50 65q3-4 6 0M64 65q3-4 6 0M54 73q6 6 12 0" />
-      <path fill="#f09a86" d="M46 70h5v3h-5ZM69 70h5v3h-5Z" />
-      <path {...line} strokeWidth="2" fill="#e2558f" d="M95 100c-9-6-3-13 0-8 4-5 9 2 0 8Z" />
+      <path {...line} fill="#7d3b2a" d="M20 34q40-22 80 0v16q-40-20-80 0Z" />
+      <path {...line} fill="#b5532f" d="M6 46q54 26 108 0l-4 38q-50 26-100 0Z" />
+      <path stroke="#f3cf74" strokeWidth="3" strokeDasharray="6 5" strokeLinecap="round" fill="none" d="M12 57q48 21 96 0M14 81q46 20 92 0" />
+      <circle {...line} cx="60" cy="68" r="37" fill="#e3b04b" />
+      <circle stroke="#f9e2a0" strokeWidth="3" cx="60" cy="68" r="32" fill="#d39a3a" />
+      <path {...cut} d="M44 66q-1 25 16 26 17-1 16-26" />
+      <path {...cut} fill="#e8bd5e" d="M60 42q18 9 28 22-28 8-56 0 10-13 28-22Z" />
+      <path {...cut} strokeWidth="2" d="M59 44 47 63M60 44v21M61 44l12 19" />
+      <path {...cut} d="M50 75q3.500-4 7 0M63 75q3.500-4 7 0M52 82q8 8 16 0" />
     </>
   )
 }
@@ -98,8 +96,8 @@ function Pachinko() {
 }
 
 const objects: Record<RuneId, () => ReactNode> = {
-  evidence: Balance,
-  friend: Portrait,
+  evidence: Measure,
+  friend: Band,
   shades: GrayScale,
   likelihood: Pachinko,
 }

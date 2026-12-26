@@ -3,10 +3,12 @@ import { Backpack } from './Backpack'
 import { Gallery } from './Gallery'
 import { BackpackIcon, GhostIcon, HouseIcon } from './Icons'
 import { LogFlow } from './LogFlow'
+import { OutfitContext } from './outfits'
 import { Panel } from './Panel'
 import { StoryFlow } from './StoryFlow'
 import { VillageScene } from './VillageScene'
 import { Wanderer } from './Wanderer'
+import { Wardrobe } from './Wardrobe'
 import { useProgress } from './progress'
 import { runes } from './runes'
 
@@ -51,16 +53,16 @@ function Home({ onReset, started }: { onReset: () => void; started: boolean }) {
 export default function App() {
   const route = useRoute()
   const game = useProgress()
-  const { progress, xp } = game
+  const { progress, xp, inFlight } = game
   // The log flow lends every rune, for players who haven't been through the story.
-  const held = route === 'log' ? runes.map(({ id }) => id) : progress.runes
+  const held = runes.map(({ id }) => id).filter((id) => route === 'log' || progress.runes.includes(id))
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [route])
 
   return (
-    <>
+    <OutfitContext value={progress.outfit}>
       <div className="bar">
         <a className="tab icon-tab" href="#/" aria-label="Home" title="Home">
           <HouseIcon />
@@ -80,8 +82,11 @@ export default function App() {
           count={held.length}
         >
           <Backpack held={held} />
+          <Wardrobe xp={xp - inFlight} worn={progress.outfit} onWear={game.wear} />
         </Panel>
-        <span className="total">{xp} XP</span>
+        <span id="xp-total" className="total">
+          {xp - inFlight} XP
+        </span>
       </div>
       {route === 'story' && <StoryFlow game={game} />}
       {route === 'log' && <LogFlow game={game} />}
@@ -91,6 +96,6 @@ export default function App() {
           started={progress.ghosts.length + progress.runes.length + xp > 0}
         />
       )}
-    </>
+    </OutfitContext>
   )
 }

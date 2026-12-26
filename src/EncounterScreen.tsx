@@ -129,8 +129,7 @@ export function EncounterScreen({ encounter, number, total, onDone }: Props) {
             >
               <Ghost id={choice.id} />
               <span>
-                <strong>{choice.name}</strong>
-                {choice.ghostName && <em>{choice.ghostName}</em>}
+                <strong>{choice.ghostName ?? choice.name}</strong>
                 <span className="definition">{choice.definition}</span>
               </span>
             </button>

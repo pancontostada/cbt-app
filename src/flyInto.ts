@@ -1,7 +1,11 @@
 import { prefersReducedMotion } from './motion'
 
-// Sucks a copy of an element into one of the top bar's icons, which gives a little gulp.
-export async function flyInto(source: Element | null | undefined, iconId: 'gallery-icon' | 'backpack-icon') {
+// Sucks a copy of an element into the top bar, which gives a little gulp. Resolves when it lands.
+export async function flyInto(
+  source: Element | null | undefined,
+  iconId: 'gallery-icon' | 'backpack-icon' | 'xp-total',
+  { spin = true } = {},
+) {
   const icon = document.getElementById(iconId)
   if (!source || !icon || prefersReducedMotion()) return
   const from = source.getBoundingClientRect()
@@ -17,13 +21,14 @@ export async function flyInto(source: Element | null | undefined, iconId: 'galle
   document.body.append(copy)
   const x = to.x + to.width / 2 - (from.x + from.width / 2)
   const y = to.y + to.height / 2 - (from.y + from.height / 2)
+  const turn = (degrees: number) => (spin ? `rotate(${degrees}deg)` : '')
   try {
     await copy.animate(
       [
         { transform: 'none' },
-        { transform: 'scale(1.25) rotate(-8deg)', offset: 0.25 },
-        { transform: `translate(${x * 0.5}px, ${y * 0.35}px) scale(.8, 1) rotate(140deg)`, offset: 0.6 },
-        { transform: `translate(${x}px, ${y}px) scale(.05) rotate(540deg)` },
+        { transform: `scale(1.25) ${turn(-8)}`, offset: 0.25 },
+        { transform: `translate(${x * 0.5}px, ${y * 0.35}px) scale(${spin ? '.8, 1' : '1.3'}) ${turn(140)}`, offset: 0.6 },
+        { transform: `translate(${x}px, ${y}px) scale(${spin ? 0.05 : 0.6}) ${turn(540)}` },
       ],
       { duration: 1300, easing: 'ease-in', fill: 'forwards' },
     ).finished

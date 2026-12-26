@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Ghost } from './Ghost'
 import { GhostExit, type LeavingGhost } from './GhostExit'
 import { GhostTray } from './GhostTray'
+import { ResultStep } from './ResultStep'
 import { RuneChoice } from './RuneChoice'
 import { RuneObject } from './RuneObject'
 import { Villager, type Mood } from './Villager'
@@ -11,19 +12,9 @@ import { logs, type VillagerLog } from './logs'
 import { prefersReducedMotion } from './motion'
 import type { Game } from './progress'
 import { isQuieted, runeAgainst, runeById, runeReplies, runes, type RuneId } from './runes'
-import { criteria, score, type CriterionId, type ReframeScores } from './scoring'
+import { score, type ReframeScores } from './scoring'
 
 type Grade = ReframeScores & { feedback: string; personalCrisis: boolean }
-
-// Why the AI couldn't grade: it was never set up, it failed, or this device couldn't reach it.
-type GraderProblem = 'not-set-up' | 'failed' | 'offline'
-
-const graderProblems: Record<GraderProblem, string> = {
-  'not-set-up':
-    "The AI grader isn't switched on for this version of the game yet. Your connection is fine.",
-  failed: "The AI grader is having trouble right now. It isn't your connection.",
-  offline: "The game couldn't reach the AI grader. Check your connection.",
-}
 
 type Step =
   | { name: 'read' }
@@ -31,9 +22,9 @@ type Step =
   | { name: 'runes' }
   | { name: 'reframe' }
   | { name: 'grading' }
-  | { name: 'self-check'; reason: GraderProblem }
   | { name: 'crisis' }
-  | { name: 'result'; scores: ReframeScores; feedback?: string }
+  // Without scores, the AI couldn't grade it, and the player gets an answer to compare with.
+  | { name: 'result'; scores: ReframeScores | null; feedback?: string; gain: number }
 
 const ghostChoices = choices.flatMap((choice) =>
   choice.id === 'no-ghost' ? [] : [{ ...choice, id: choice.id }],
@@ -90,7 +81,7 @@ function GhostStep({
       <h2>Which ghosts are haunting {log.villager}?</h2>
       <p>There may be more than one. Look at the highlighted thought.</p>
       <div ref={choicesRef} className="choices">
-        {ghostChoices.map(({ id, name, ghostName, definition }) => {
+        {ghostChoices.map(({ id, ghostName, definition }) => {
           const present = log.ghosts.includes(id)
           return (
             <button
@@ -103,8 +94,7 @@ function GhostStep({
             >
               <Ghost id={id} />
               <span>
-                <strong>{name}</strong>
-                <em>{ghostName}</em>
+                <strong>{ghostName}</strong>
                 <span className="definition">
                   {checked ? `${present ? 'Yes. ' : 'Not quite. '}${log.ghostNotes[id]}` : definition}
                 </span>
@@ -252,7 +242,7 @@ function ReframeStep({
           <ul>{log.factsAgainst.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         </div>
       </div>
-      <label htmlFor={id}>What could {log.villager} think instead? One to three sentences is plenty.</label>
+      <label htmlFor={id}>What could {log.villager} think instead?</label>
       <textarea
         id={id}
         aria-describedby={`${id}-note`}
@@ -268,53 +258,6 @@ function ReframeStep({
       </p>
       <button type="button" className="primary" disabled={busy || !draft.trim()} onClick={onSubmit}>
         {busy ? 'Reading your reframe…' : `Send it to ${log.villager}`}
-      </button>
-    </section>
-  )
-}
-
-function SelfCheckStep({
-  log,
-  reason,
-  onDone,
-}: {
-  log: VillagerLog
-  reason: GraderProblem
-  onDone: (scores: ReframeScores) => void
-}) {
-  const [answers, setAnswers] = useState<Partial<Record<CriterionId, number>>>({})
-  const complete = criteria.every(({ id }) => answers[id] !== undefined)
-  return (
-    <section className="step">
-      <h2>Check your own reframe</h2>
-      <p>{graderProblems[reason]} For now, this one is yours to judge.</p>
-      <div className="card">
-        <strong>One way to put it</strong>
-        <p>{log.exampleReframe}</p>
-      </div>
-      {criteria.map(({ id, question }) => (
-        <fieldset key={id}>
-          <legend>{question}</legend>
-          {['Not yet', 'Partly', 'Yes'].map((label, points) => (
-            <label key={label}>
-              <input
-                type="radio"
-                name={id}
-                checked={answers[id] === points}
-                onChange={() => setAnswers({ ...answers, [id]: points })}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-      ))}
-      <button
-        type="button"
-        className="primary"
-        disabled={!complete}
-        onClick={() => onDone(answers as ReframeScores)}
-      >
-        See {log.villager}'s flame
       </button>
     </section>
   )
@@ -340,9 +283,11 @@ function LogScreen({ log, game, last, onNext }: { log: VillagerLog; game: Game; 
     if (place !== 'read') stepRef.current?.focus({ preventScroll: true })
   }, [place])
 
-  function finish(scores: ReframeScores, feedback?: string) {
-    game.earn(log.id, score(log, ghosts, picks, scores).drop)
-    setStep({ name: 'result', scores, feedback })
+  function finish(scores: ReframeScores | null, feedback?: string) {
+    const { drop } = score(log, ghosts, picks, scores)
+    const gain = Math.max(0, drop - (game.progress.xpByLog[log.id] ?? 0))
+    game.earn(log.id, drop)
+    setStep({ name: 'result', scores, feedback, gain })
   }
 
   async function submit() {
@@ -353,26 +298,26 @@ function LogScreen({ log, game, last, onNext }: { log: VillagerLog; game: Game; 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ logId: log.id, reframe: draft }),
       })
-      if (!response.ok) {
-        const { error } = await response.json().catch(() => ({ error: '' }))
-        setStep({ name: 'self-check', reason: error === 'not-set-up' ? 'not-set-up' : 'failed' })
-        return
-      }
+      if (!response.ok) return finish(null)
       const { feedback, personalCrisis, ...scores } = (await response.json()) as Grade
       if (personalCrisis) setStep({ name: 'crisis' })
       else finish(scores, feedback)
     } catch {
-      setStep({ name: 'self-check', reason: 'offline' })
+      finish(null)
     }
   }
 
   return (
     <main>
       <h1>{log.villager}'s log</h1>
-      <LogCard
-        log={log}
-        mood={mood}
-      />
+      {/* The result needs the room, so the meter and the top bar are on screen together. */}
+      {result ? (
+        <div className="log">
+          <Villager name={log.villager} mood={mood} />
+        </div>
+      ) : (
+        <LogCard log={log} mood={mood} />
+      )}
 
       <div ref={stepRef} tabIndex={-1} className="step-holder">
         {step.name === 'read' && (
@@ -409,9 +354,6 @@ function LogScreen({ log, game, last, onNext }: { log: VillagerLog; game: Game; 
             onSubmit={submit}
           />
         )}
-        {step.name === 'self-check' && (
-          <SelfCheckStep log={log} reason={step.reason} onDone={finish} />
-        )}
         {step.name === 'crisis' && (
           <section className="step">
             <h2>Let's pause the game</h2>
@@ -430,45 +372,17 @@ function LogScreen({ log, game, last, onNext }: { log: VillagerLog; game: Game; 
           </section>
         )}
         {step.name === 'result' && result && (
-          <section className="step">
-            <h2>
-              {result.drop > 0
-                ? `${log.villager}'s feeling eased by ${result.drop} points`
-                : `${log.villager} still feels the same`}
-            </h2>
-            <div className="meter" role="img" aria-label={`Intensity went from ${log.rating} to ${result.after} out of 100`}>
-              <div
-                className="meter-fill"
-                style={{ '--before': `${log.rating}%`, '--after': `${result.after}%` } as CSSProperties}
-              />
-              <span>
-                {log.rating} → {result.after}
-              </span>
-            </div>
-            <p className="xp">+{result.drop} XP</p>
-            {step.feedback && <p>{step.feedback}</p>}
-            <ul className="scores">
-              <li>Ghosts named: {result.ghostPoints} of 8</li>
-              <li>Runes chosen: {result.runePoints} of 7</li>
-              <li>Reframe: {result.reframePoints} of 35</li>
-            </ul>
-            <ul className="scores">
-              {criteria.map(({ id, label }) => (
-                <li key={id}>
-                  {label}: {['not yet', 'partly', 'yes'][step.scores[id]]}
-                </li>
-              ))}
-            </ul>
-            <p className="small">The feeling doesn't drop to zero. A fairer thought eases it without erasing it.</p>
-            <div className="actions">
-              <button type="button" className="primary" onClick={onNext}>
-                {last ? 'Finish' : 'Next log'}
-              </button>
-              <button type="button" className="tab" onClick={() => setStep({ name: 'reframe' })}>
-                Improve the reframe
-              </button>
-            </div>
-          </section>
+          <ResultStep
+            log={log}
+            game={game}
+            result={result}
+            gain={step.gain}
+            draft={draft}
+            feedback={step.feedback}
+            last={last}
+            onNext={onNext}
+            onImprove={() => setStep({ name: 'reframe' })}
+          />
         )}
       </div>
     </main>

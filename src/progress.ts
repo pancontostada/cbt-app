@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { GhostId } from './encounters'
+import type { OutfitId } from './outfits'
 import type { RuneId } from './runes'
 
 // Kept only in this browser. It holds game progress, never anything the player writes.
@@ -8,10 +9,11 @@ export type Progress = {
   runes: RuneId[]
   // The best result for each log, so that replaying one can't farm XP.
   xpByLog: Record<string, number>
+  outfit: OutfitId
 }
 
 const KEY = 'haunted-village-progress'
-const empty: Progress = { ghosts: [], runes: [], xpByLog: {} }
+const empty: Progress = { ghosts: [], runes: [], xpByLog: {}, outfit: 'indigo' }
 
 function load(): Progress {
   try {
@@ -23,6 +25,8 @@ function load(): Progress {
 
 export function useProgress() {
   const [progress, setProgress] = useState(load)
+  // XP that's earned but still flying to the top bar.
+  const [inFlight, setInFlight] = useState(0)
 
   useEffect(() => {
     try {
@@ -34,6 +38,8 @@ export function useProgress() {
 
   return {
     progress,
+    inFlight,
+    setInFlight,
     xp: Object.values(progress.xpByLog).reduce((sum, points) => sum + points, 0),
     meet: (...ghosts: GhostId[]) =>
       setProgress((p) => ({ ...p, ghosts: [...new Set([...p.ghosts, ...ghosts])] })),
@@ -44,6 +50,7 @@ export function useProgress() {
         ...p,
         xpByLog: { ...p.xpByLog, [logId]: Math.max(points, p.xpByLog[logId] ?? 0) },
       })),
+    wear: (outfit: OutfitId) => setProgress((p) => ({ ...p, outfit })),
     reset: () => setProgress(empty),
   }
 }

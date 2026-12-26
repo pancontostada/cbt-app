@@ -1,25 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Ghost } from './Ghost'
 import { LessonScreen, type Lesson } from './LessonScreen'
+import { OutsideScene, RoadScene, WhisperScene, WindScene } from './OpeningScenes'
 import { ResultsScreen } from './ResultsScreen'
 import { Round } from './Round'
-import { RuneObject } from './RuneObject'
-import { RuneOverlay } from './RuneOverlay'
 import { StreamedText } from './StreamedText'
 import { VillageScene } from './VillageScene'
 import { Villager } from './Villager'
 import { Wanderer } from './Wanderer'
 import { encounters, type AnswerId } from './encounters'
 import type { Game } from './progress'
-import type { RuneId } from './runes'
 
 type Scene = {
   title?: string
-  haunted: boolean
-  cast: ReactNode
+  picture: ReactNode
   text: string
-  // Shown full screen before the scene itself.
-  rune?: RuneId
   next?: string
 }
 
@@ -27,18 +21,21 @@ type Scene = {
 const lessons: Lesson[] = [
   {
     ghost: 'mind-reading',
+    title: "Amon's big pitch",
     situation: 'Amon told the mayor his plan for the lantern festival. Halfway through, she yawned.',
     whisper: "She thinks I'm a bore.",
     answer: "I saw a yawn. What she thinks of me is a guess. She might just be tired.",
   },
   {
     ghost: 'all-or-nothing',
+    title: 'Fifty street lamps',
     situation: 'Amon lit fifty street lamps tonight. The wind blew one of them out.',
     whisper: "One went dark, so I'm a useless lamplighter.",
     answer: "Forty-nine out of fifty isn't useless. It's closer to a 98 than a zero.",
   },
   {
     ghost: 'catastrophizing',
+    title: 'Rain on the way',
     situation: 'A few drops of rain begin to fall. The festival is tomorrow.',
     whisper: 'It will pour, the festival will be ruined, and there will never be another.',
     answer: "Worst: we cancel. Best: clear skies. Most likely: a damp evening, and a lot of umbrellas.",
@@ -48,52 +45,28 @@ const lessons: Lesson[] = [
 const opening: Scene[] = [
   {
     title: 'Wicksend',
-    haunted: false,
-    cast: <Villager name="Amon" mood="calm" />,
+    picture: (
+      <VillageScene tall haunted={false}>
+        <Villager name="Amon" mood="calm" />
+      </VillageScene>
+    ),
     text: 'In the village of Wicksend, everyone carries a small flame. This is Amon, the lamplighter. His burns warm and gold.',
   },
   {
-    haunted: true,
-    cast: (
-      <>
-        <Ghost id="mind-reading" />
-        <Ghost id="all-or-nothing" />
-        <Ghost id="catastrophizing" />
-      </>
-    ),
-    text: 'Then one night a cold fog rolled in, and something came with it.',
+    picture: <WindScene />,
+    text: 'Then one night a cold wind rolled in, and something came with it.',
   },
   {
-    haunted: true,
-    cast: <Villager name="Amon" mood="haunted" />,
+    picture: <WhisperScene />,
     text: "The ghosts didn't rattle chains. They whispered. And the whispers sounded so much like Amon's own thoughts that he believed them.",
   },
   {
-    haunted: true,
-    cast: <Wanderer />,
+    picture: <RoadScene />,
     text: "Far down the road, a wandering samurai saw a flame turn blue. That's you.",
   },
   {
-    haunted: true,
-    cast: (
-      <>
-        <Wanderer />
-        <Villager name="Amon" mood="haunted" />
-      </>
-    ),
+    picture: <OutsideScene />,
     text: "From the outside, you could see what Amon couldn't. A whisper is not a fact. It can be looked at, named, and answered.",
-  },
-  {
-    title: 'What you carry',
-    haunted: true,
-    rune: 'friend',
-    cast: (
-      <>
-        <Wanderer />
-        <RuneObject id="friend" />
-      </>
-    ),
-    text: 'The portrait helps a little with any ghost. But each ghost also has one rune it can\'t stand.',
     next: 'Go to Amon',
   },
 ]
@@ -101,19 +74,21 @@ const opening: Scene[] = [
 const closing: Scene[] = [
   {
     title: "Amon's flame is gold again",
-    haunted: true,
-    cast: (
-      <>
+    picture: (
+      <VillageScene haunted>
         <Wanderer />
         <Villager name="Amon" mood="calm" />
-      </>
+      </VillageScene>
     ),
     text: 'The whispers may come back one day. But now Amon knows what they are. He points down the street, where five more windows glow blue.',
   },
   {
     title: 'Into the village',
-    haunted: true,
-    cast: <Wanderer />,
+    picture: (
+      <VillageScene haunted>
+        <Wanderer />
+      </VillageScene>
+    ),
     text: "Listen to each thought. Name its ghost, then choose the rune that shows what the ghost hides. But take care: some thoughts hurt because they're true, and there's no ghost there at all.",
     next: 'Enter the village',
   },
@@ -121,31 +96,18 @@ const closing: Scene[] = [
 
 const noop = () => {}
 
-function SceneScreen({ scene, game, onNext }: { scene: Scene; game: Game; onNext: () => void }) {
-  const [rune, setRune] = useState(scene.rune)
+function SceneScreen({ scene, onNext }: { scene: Scene; onNext: () => void }) {
   const nextRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    if (!rune) nextRef.current?.focus({ preventScroll: true })
-  }, [rune])
-
-  if (rune) {
-    return (
-      <RuneOverlay
-        id={rune}
-        onTake={() => {
-          game.collect(rune)
-          setRune(undefined)
-        }}
-      />
-    )
-  }
+    nextRef.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <main className="story">
       {scene.title && <h1>{scene.title}</h1>}
-      <VillageScene haunted={scene.haunted}>{scene.cast}</VillageScene>
+      {scene.picture}
       <p className="narration">
         <StreamedText text={scene.text} onDone={noop} />
       </p>
@@ -179,7 +141,7 @@ export function StoryFlow({ game }: { game: Game }) {
   }
 
   const scene = opening[place] ?? closing[lessonIndex - lessons.length]
-  if (scene) return <SceneScreen key={place} scene={scene} game={game} onNext={next} />
+  if (scene) return <SceneScreen key={place} scene={scene} onNext={next} />
 
   if (!firstPicks) return <Round encounters={villagers} onDone={setFirstPicks} />
 
